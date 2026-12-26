@@ -1,7 +1,17 @@
 #  preserve failures and upload all evidence.
 name: Quality
 # OpenAI Codex: reuse every blocking gate before publishing a release.
-on: [push, pull_request, workflow_dispatch, workflow_call]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: vaelchi-quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:

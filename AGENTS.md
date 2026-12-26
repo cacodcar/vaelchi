@@ -115,7 +115,12 @@ it does not itself configure GitHub protections.
   Preserve Radon A/B requirements for functions, methods, nested closures,
   AHC, and its helpers. Keep Vaelchi's own lint rules and dependency stubs;
   do not copy Gana-specific mathematical API exceptions.
-- Activate hooks with `git config --local core.hooksPath .githooks`.
+- Activate the staged Ruff check with
+  `git config --local core.hooksPath .githooks`. Run
+  `bash tools/test_staged_hook.sh` when changing the hook. Pushes have no
+  tracked hook. Use focused checks during development and run the relevant
+  suite before review. Reuse local results only for unchanged inputs, scope,
+  commands and environment. Required hosted checks still apply.
   Preserve dated baseline evidence; use `--baseline` only with its matching
   platform/interpreter lock. See `docs/QUALITY.md` and
   `docs/QUALITY_GATES.md`; historical references do not override current

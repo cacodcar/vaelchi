@@ -8,13 +8,28 @@ python3.13 -m venv .quality-venv
 .quality-venv/bin/python tools/quality.py all
 ```
 
-The VS Code tasks, tox matrix, Git hooks and GitHub Quality workflow all call
+The VS Code tasks, tox matrix and GitHub Quality workflow call
 `tools/quality.py`. Each invocation writes commands, exit codes, installed
 versions and source hashes to a new directory under `quality/runs/`. All
 requested gates run even if an earlier gate fails. Existing dated evidence is
-never overwritten. Activate the checked-in hooks after cloning with
-`git config --local core.hooksPath .githooks`; both hooks propagate gate failures.
-No commit or push is needed to run the checks.
+never overwritten.
+
+## Local commits and hosted validation
+
+Activate the pre-commit hook with `git config --local core.hooksPath .githooks`.
+It runs Ruff lint and formatting checks on staged Python files and stubs
+under `src/`, `tests/` and `tools/`, and on the root `conftest.py`. The hook
+reads both the files and `ruff.toml` from the Git index. Unstaged edits
+remain untouched. Commits without eligible files need no quality environment.
+For a policy change, run the full lint and formatting checks explicitly.
+
+Run `bash tools/test_staged_hook.sh` to verify partial commits in a temporary
+repository. No tracked hook runs on push. Run the relevant checks before review.
+
+Quality runs on pull requests, pushes to `main`, manual dispatch and calls
+from the release workflow. A new revision cancels superseded Quality runs
+on the same PR. Release validation still builds and tests the distributions
+on both Python versions before publication.
 
 ## Blocking checks
 
@@ -51,7 +66,7 @@ examples, requirements, workflow/hook files, and root publication metadata.
 ## Automatic function profiling
 
 The root `conftest.py` loads the shared profiler for repository pytest runs,
-including direct pytest, quality tasks, tox and Git hooks. It records setup,
+including direct pytest, quality tasks, tox and CI. It records setup,
 test calls and teardown in the main thread. Collection/import startup and
 subprocess/thread internals are outside that scope. Profiles are diagnostic;
 they include instrumentation overhead and are not release performance claims.
