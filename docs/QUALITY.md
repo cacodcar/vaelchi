@@ -1,6 +1,9 @@
 # Current gate policy
 
 The current enforced configuration is documented in [QUALITY_GATES.md](QUALITY_GATES.md).
+The active pre-commit hook checks staged Python files with Ruff. The full
+commit and push hooks described in the historical record have been retired.
+
 The setup descriptions and measurements below record earlier stages and are
 not the current release status. In particular, the old missing-license,
 uncommitted-repository, `.venv` task, and nonblocking-gate descriptions below
