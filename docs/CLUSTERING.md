@@ -1,5 +1,93 @@
 # Time-series clustering
 
+## Migrating to 0.4.0
+
+Use `Data` for the Rust implementations. Pass one vector per feature or
+one matrix with features in columns. Group consecutive steps before fitting.
+The first argument `k` replaces `periods`. Supply one group ID per observation
+to fit independent groups, even when they are interleaved.
+
+```python
+from vaelchi import Data, centroid, nearest_centroid
+
+daily = Data([0, 1, 10, 11, 0, 1, 10, 11]).reshape(2)
+fit = daily.kmeans(k=2)
+means = daily.represent(fit.labels, representative=centroid)
+profiles = daily.represent(fit.labels, representative=nearest_centroid)
+```
+
+`reshape` requires complete periods. Choose `trim(n)` or `pad(n, value=0)`
+explicitly for trailing observations. Padded steps participate fully.
+Transformations return the same object unless passed `inplace=False`.
+A compatible NumPy array can remain shared until the first write. Pass
+`copy=True` for immediate isolation. The default reduction acts separately
+on each feature across observations and steps. Explicit `axis=None` acts
+globally. Standardization uses population deviation and maps constants to
+zero. Normalization divides by the maximum, falling back to the largest
+magnitude for a zero maximum. All-zero slices stay zero.
+
+Methods use the supplied scale. To reproduce historical preprocessing for
+one parent, fit `daily.standardize(axis=0, inplace=False).ahc(2)` and pass
+its labels to `daily.represent` to select profiles in original units.
+Repeat the scaling separately for each parent. Initialization sequences
+and exact ties can change between backends.
+
+## Fitting and selection
+
+- `kmeans` uses weighted K-means++ and Lloyd iterations. The default seed
+  is zero with ten starts. Stop after unchanged memberships or center
+  movement within `tol * max(1, norm(previous_centers))`.
+- `ahc` merges adjacent blocks by minimum weighted Ward increase, with
+  earliest ties and no wraparound. Zero-weight rows follow the nearest
+  positive row by position in their group, preferring the earlier row.
+- `kmedoids` uses greedy BUILD followed by improving single swaps until
+  a local minimum. By default it returns the fitted medoids. Costs run
+  from observations to candidates and must have zero diagonal.
+- `daily.pairwise()` returns a condensed vector in SciPy order.
+  Arbitrary callables default to a dense directed matrix. Use
+  `condensed=True` only for symmetric distances with zero diagonal.
+  Pass the output as `precomputed=D` to reuse it unchanged across fits.
+  Keep row order and preprocessing identical. Shape checks cannot detect
+  a permutation. For time-series dissimilarity use `distance=dtw`.
+- Iterative fits require convergence unless `allow_unconverged=True`.
+  This option admits valid iteration-limited candidates and warns if one
+  wins. Equal objectives favor convergence, then the earliest start.
+  See `diagnostics` for each group's status. Every fit requires exactly
+  `k` positive-mass clusters per group.
+- The default for Ward and K-means is the eligible member nearest the
+  centroid. Select `medoid` for minimum summed Euclidean distance or
+  `centroid` for a synthetic profile. Custom selectors receive members
+  with positive weight and return a local integer index or a profile array.
+  Explicit weights are passed as `sample_weight=` to selectors and errors.
+
+## Reading results
+
+`ClusterResult` is immutable. Its labels are ordered by first appearance,
+with supplied integer or string IDs in `cluster_ids`. Even `-1` is an ID.
+Counts include zero-weight rows. Weights sum observation weights.
+Observed indices point into the full input, while synthetic indices are
+`None`. Reconstruction preserves observation, step and feature axes.
+Use `to_dict()` for editable JSON-compatible copies.
+
+`objective` is weighted within-cluster SSE for Lloyd and Ward, weighted
+dissimilarity for PAM and `None` for external assignments. The separate
+`reconstruction_error` is the selected profiles' SSE. Overall `errors`
+and `feature_errors` also include MSE, MAE, RMSE, bias (reconstruction minus
+actual) and maximum absolute error. Means divide by total weight times
+the number of components. Use `errors={"peak": fn}` for scalar callbacks
+on all positive rows and each feature separately. Use `evaluate(x, y)`
+or `fit.evaluate(daily)` to rescore. For a weighted fit, supply weights
+again or explicitly choose `sample_weight=None`.
+
+`dtw(x, y)` now returns a scalar. Request `dtw_path(dtw_matrix(x, y))`
+separately. See the [worked examples](tutorials/kmeans_and_dtw.rst).
+
+## Compatibility with 0.3.0
+
+The following contract describes the retained function APIs. Import the
+historical result class from `vaelchi.result` and the object-returning
+DTW function from `vaelchi.algorithms.dtw`.
+
 Vaelchi is a standalone package for clustering aligned numeric time series.
 `ahc` and `kmeans` share the `ClusterResult` output contract. AHC continues to
 return `AHCResult`, now a subclass of `ClusterResult`; existing imports,
@@ -22,7 +110,7 @@ periods per independent parent. `periods` is representatives per parent.
 Features retain argument order. Inputs and outputs are positional: labels are
 not timestamps. Callers retain feature names and units outside the result.
 
-## Output contract
+### Legacy output contract
 
 | Field | Shape / meaning |
 | --- | --- |

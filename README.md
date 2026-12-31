@@ -5,7 +5,7 @@
 
 <!-- Version and documentation -->
 [![PyPI](https://img.shields.io/pypi/v/vaelchi)](https://pypi.org/project/vaelchi/)
-[![Version](https://img.shields.io/badge/version-0.3.0--pre--alpha-orange)](https://github.com/cacodcar/vaelchi/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.0--pre--alpha-orange)](https://github.com/cacodcar/vaelchi/blob/main/CHANGELOG.md)
 [![Python Versions](https://img.shields.io/badge/python-3.12%2B-blue)](https://github.com/cacodcar/vaelchi/blob/main/pyproject.toml)
 [![Documentation](https://img.shields.io/readthedocs/vaelchi/latest)](https://vaelchi.readthedocs.io/en/latest/index.html)
 
@@ -26,13 +26,28 @@ preprocessing, adjacency-constrained agglomerative hierarchical clustering
 
 - Cluster consecutive periods with configurable period and parent lengths.
 - Group nonadjacent periods with reproducible Euclidean k-means.
-- Align unequal-length scalar sequences with exact absolute-cost DTW.
-- Share `ClusterResult` across clustering methods; retain `AHCResult` compatibility.
+- Align multivariate sequences with shared or independent DTW paths.
+- Fit weighted K-means, adjacent Ward and PAM with the Rust-backed `Data` API.
 - Complete timestamped calendars and fill missing values with forward fill,
   backward fill, or time interpolation.
 - Select observed representative profiles and retain their original units.
 - Export profiles, chronological mappings, weights, and errors as plain data
   for other applications.
+
+## Clustering in 0.4.0
+
+```python
+from vaelchi import Data, centroid
+
+days = Data([0, 1, 10, 11, 0, 1, 10, 11]).reshape(2)
+fit = days.kmedoids(2)
+means = days.represent(fit.labels, representative=centroid)
+print(fit.objective, means.errors["sse"])
+```
+
+The new methods use the supplied scale. Call `standardize()` explicitly
+when needed. `dtw(x, y)` now returns a scalar. Use `dtw_path(dtw_matrix(x, y))`
+for an alignment. Building from source requires stable Rust and Cargo.
 
 ## Installation
 

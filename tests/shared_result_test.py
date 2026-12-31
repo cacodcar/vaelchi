@@ -6,7 +6,8 @@ from dataclasses import fields
 import numpy as np
 import pytest
 
-from vaelchi import AHCResult, ClusterResult, ahc, kmeans
+from vaelchi import AHCResult, ahc, kmeans
+from vaelchi.result import ClusterResult
 
 
 @pytest.mark.parametrize("cluster", [ahc, kmeans])

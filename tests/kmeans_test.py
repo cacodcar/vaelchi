@@ -5,7 +5,8 @@ import pytest
 from sklearn.cluster import KMeans
 from sklearn.exceptions import ConvergenceWarning
 
-from vaelchi import ClusterResult, kmeans
+from vaelchi import kmeans
+from vaelchi.result import ClusterResult
 
 
 def test_nonadjacent_clusters_and_observed_profiles():

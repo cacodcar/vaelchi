@@ -16,7 +16,7 @@ Install Vaelchi from PyPI in a virtual environment:
 The version check prints the installed version. On Windows, activate the
 environment with ``.venv\Scripts\activate`` instead.
 
-For an editable development installation, clone the repository and install the
+Source builds require stable Rust and Cargo. Clone the repository and install the
 optional tools:
 
 .. code-block:: console
@@ -37,6 +37,6 @@ wheel into a separate environment:
 
 .. code-block:: console
 
-   python -m pip install dist/vaelchi-0.3.0-py3-none-any.whl
+   python -m pip install dist/vaelchi-0.4.0-py3-none-any.whl
 
 Building distributions does not publish them.

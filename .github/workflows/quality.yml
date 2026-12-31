@@ -41,6 +41,9 @@ jobs:
               raise SystemExit("Release tag must match the package version.")
           PY
       - run: python docs/_shared/check.py
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - run: cargo test -p vaelchi-core --locked
       - name: Install test, quality, and documentation tools
         run: python -m pip install -c docs/_shared/constraints.txt -e '.[test,quality,docs]'
       - name: Build source distribution and wheel
@@ -49,11 +52,15 @@ jobs:
         run: |
           python -m pip install --no-deps --force-reinstall dist/vaelchi-*.whl
           python -I examples/representative_days.py
-      - name: Preserve distributions
+          python -I examples/kmeans_and_dtw.py
+          python -m pip install --force-reinstall --no-deps dist/*.tar.gz
+          python -I -c "from vaelchi import Data; assert Data([0, 2]).ahc(1).objective == 2"
+      - name: Preserve one source archive
+        if: matrix.python-version == '3.12'
         uses: actions/upload-artifact@v4
         with:
-          name: distributions-${{ matrix.python-version }}
-          path: dist/
+          name: distributions-source
+          path: dist/*.tar.gz
       - name: Run all blocking gates
         run: python tools/quality.py all --output quality/reports/ci
       - name: Verify documentation controls in Chromium
@@ -75,3 +82,43 @@ jobs:
         with:
           name: quality-${{ matrix.python-version }}
           path: quality/reports/
+
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build manylinux wheel
+        if: runner.os == 'Linux'
+        uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: "1.9.6"
+          manylinux: "2_28"
+          args: --release --locked --out wheels -i python${{ matrix.python }}
+      - name: Build platform wheel
+        if: runner.os != 'Linux'
+        run: |
+          python -m pip install maturin==1.9.6
+          python -m maturin build --release --locked --out wheels -i python
+      - name: Verify installed package outside the source path
+        shell: bash
+        run: |
+          python -m pip install wheels/*.whl pytest hypothesis
+          python -I examples/representative_days.py
+          python -I examples/kmeans_and_dtw.py
+          python -I -c "from vaelchi import _native; print(_native.__file__)"
+          cp -R tests/native "$RUNNER_TEMP/native"
+          cd "$RUNNER_TEMP"
+          python -I -m pytest native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions-${{ matrix.os }}-${{ matrix.python }}
+          path: wheels/*.whl
+          if-no-files-found: error

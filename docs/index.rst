@@ -48,6 +48,8 @@ API reference
    :nosignatures:
 
    vaelchi.fill_missing_values
+   vaelchi.Data
+   vaelchi.evaluate
    vaelchi.ahc
    vaelchi.kmeans
    vaelchi.dtw

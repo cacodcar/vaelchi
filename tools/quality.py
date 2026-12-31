@@ -61,6 +61,7 @@ def source_hashes() -> dict[str, str]:
     paths: list[Path] = []
     for directory in (
         "src",
+        "crates",
         "tests",
         "tools",
         "docs",
@@ -74,6 +75,8 @@ def source_hashes() -> dict[str, str]:
         ROOT / name
         for name in (
             "pyproject.toml",
+            "Cargo.toml",
+            "Cargo.lock",
             "ruff.toml",
             "tox.ini",
             ".coveragerc",

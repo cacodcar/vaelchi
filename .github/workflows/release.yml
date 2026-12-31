@@ -29,7 +29,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: distributions-3.12
+          pattern: distributions-*
+          merge-multiple: true
           path: dist/
+      - name: Check the complete distribution set
+        run: |
+          python -m pip install twine
+          python -m twine check --strict dist/*
+          test "$(find dist -name '*.whl' | wc -l)" -eq 6
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
