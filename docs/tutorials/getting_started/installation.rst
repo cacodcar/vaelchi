@@ -32,11 +32,14 @@ Build distributions
 
    python -m build
 
-This creates a source distribution and a wheel under ``dist/``. To install the
-wheel into a separate environment:
+This creates a source distribution and a wheel under ``dist/``. The wheel
+filename depends on the Python version, operating system and CPU architecture.
+Activate a matching environment and use the filename from your build.
+For example, the 0.4.0 release wheel for CPython 3.12 on 64-bit Windows
+(x86-64) installs with the following command.
 
 .. code-block:: console
 
-   python -m pip install dist/vaelchi-0.4.0-py3-none-any.whl
+   python -m pip install dist/vaelchi-0.4.0-cp312-cp312-win_amd64.whl
 
 Building distributions does not publish them.
