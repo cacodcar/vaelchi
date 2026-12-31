@@ -94,3 +94,67 @@ pub fn path(a: &[Vec<f64>]) -> Checked<Vec<[usize; 2]>> {
     result.reverse();
     Ok(result)
 }
+
+/// Flat rows retain their feature stride. A row of f values has one step.
+pub enum Metric {
+    Euclidean,
+    Dtw {
+        features: usize,
+        independent: bool,
+        window: Option<usize>,
+    },
+}
+
+impl Metric {
+    pub fn cost(&self, x: &[f64], y: &[f64]) -> Checked<f64> {
+        match *self {
+            Self::Euclidean if x.len() == y.len() => finite(crate::norm(x, y)),
+            Self::Euclidean => Err("incompatible observation shapes"),
+            Self::Dtw {
+                features,
+                independent,
+                window,
+            } => {
+                if features == 0
+                    || !x.len().is_multiple_of(features)
+                    || !y.len().is_multiple_of(features)
+                {
+                    return Err("incompatible feature counts");
+                }
+                let (n, m) = (x.len() / features, y.len() / features);
+                if n == 1 && m == 1 && !independent {
+                    return finite(crate::norm(x, y));
+                }
+                let mut total = 0.;
+                let paths = if independent { features } else { 1 };
+                for f in 0..paths {
+                    let rows = dtw::<&str>(n, m, window, false, |i, j| {
+                        let a = i * features;
+                        let b = j * features;
+                        Ok(if independent {
+                            (x[a + f] - y[b + f]).abs()
+                        } else {
+                            crate::norm(&x[a..a + features], &y[b..b + features])
+                        })
+                    })?;
+                    total = finite(total + rows[0][0])?;
+                }
+                Ok(total)
+            }
+        }
+    }
+
+    /// Emit directly in dense row-major or SciPy condensed order.
+    pub fn pairwise(&self, x: &[Vec<f64>], condensed: bool) -> Checked<Vec<f64>> {
+        crate::width(x)?;
+        let n = x.len();
+        let size = if condensed { n * (n - 1) / 2 } else { n * n };
+        let mut out = Vec::with_capacity(size);
+        for (i, r) in x.iter().enumerate() {
+            for s in &x[if condensed { i + 1 } else { 0 }..] {
+                out.push(self.cost(r, s)?)
+            }
+        }
+        Ok(out)
+    }
+}

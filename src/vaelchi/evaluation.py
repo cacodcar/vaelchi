@@ -49,11 +49,12 @@ class Evaluation:
 
 
 def _custom(fn, x, y, w):
-    kwargs = {} if w is None else {"sample_weight": w}
-    overall = scalar(fn(x, y, **kwargs))
-    features = [
-        scalar(fn(x[..., j], y[..., j], **kwargs)) for j in range(x.shape[-1])
-    ]
+    def measure(a, b):
+        kwargs = {} if w is None else {"sample_weight": w.copy()}
+        return scalar(fn(a.copy(), b.copy(), **kwargs))
+
+    overall = measure(x, y)
+    features = [measure(x[..., j], y[..., j]) for j in range(x.shape[-1])]
     return overall, np.asarray(features)
 
 

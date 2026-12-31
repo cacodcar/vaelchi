@@ -1,6 +1,8 @@
 //! Python boundary. All data crossing into the kernels is scoped to one call.
+use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::{exceptions::PyValueError, prelude::*};
 use vaelchi_core::{self as core, finite, fit, norm, width, Rows};
+use vaelchi_core::{distance::Metric, pam::Dissimilarity};
 
 #[pyfunction]
 fn euclidean(x: Vec<f64>, y: Vec<f64>) -> PyResult<f64> {
@@ -18,10 +20,40 @@ fn scale(mut x: Rows, standard: bool) -> PyResult<Rows> {
 fn select(x: Rows, w: Vec<f64>, method: &str) -> PyResult<(Vec<f64>, Option<usize>)> {
     core::select(&x, &w, method).map_err(PyValueError::new_err)
 }
-#[pyfunction]
-fn errors(x: Rows, y: Rows, labels: Vec<usize>, w: Vec<f64>, features: usize) -> PyResult<Rows> {
-    core::errors(&x, &y, &labels, &w, features).map_err(PyValueError::new_err)
+// Python normalizes strides before calling. Keep the GIL and never
+// call Python while borrowing these slices.
+fn rows<'a>(x: &'a PyReadonlyArray2<'_, f64>) -> PyResult<Vec<&'a [f64]>> {
+    let width = x.shape()[1];
+    if width == 0 || !x.is_c_contiguous() {
+        return Err(PyValueError::new_err("expected contiguous observations"));
+    }
+    Ok(x.as_slice()?.chunks_exact(width).collect())
 }
+
+#[pyfunction]
+fn represent(
+    x: PyReadonlyArray2<'_, f64>,
+    w: Vec<f64>,
+    labels: Vec<usize>,
+    k: usize,
+    method: &str,
+) -> PyResult<Vec<core::Selection>> {
+    core::represent(&rows(&x)?, &w, &labels, k, method).map_err(PyValueError::new_err)
+}
+
+#[pyfunction]
+fn errors(
+    x: PyReadonlyArray2<'_, f64>,
+    y: PyReadonlyArray2<'_, f64>,
+    labels: Vec<usize>,
+    w: Vec<f64>,
+    features: usize,
+) -> PyResult<Rows> {
+    core::errors(&rows(&x)?, &rows(&y)?, &labels, &w, features).map_err(PyValueError::new_err)
+}
+
+pyo3::create_exception!(_native, FitError, PyValueError);
+
 type Output = (
     Vec<usize>,
     f64,
@@ -32,7 +64,7 @@ type Output = (
     usize,
 );
 fn output(f: core::Checked<fit::Fit>) -> PyResult<Output> {
-    let f = f.map_err(PyValueError::new_err)?;
+    let f = f.map_err(FitError::new_err)?;
     Ok((
         f.labels,
         f.objective,
@@ -60,7 +92,7 @@ fn ward(x: Rows, w: Vec<f64>, k: usize) -> PyResult<Output> {
 }
 #[pyfunction]
 fn pam(
-    values: Vec<f64>,
+    values: PyReadonlyArray1<'_, f64>,
     rows: Vec<usize>,
     n: usize,
     w: Vec<f64>,
@@ -70,29 +102,76 @@ fn pam(
 ) -> PyResult<Output> {
     output(
         core::pam::Costs {
-            values: &values,
+            values: values.as_slice()?,
             rows: &rows,
             n,
         }
         .fit(&w, k, limit, allow),
     )
 }
-#[pyfunction]
-fn pairwise(x: Rows, condensed: bool) -> PyResult<Vec<f64>> {
-    width(&x).map_err(PyValueError::new_err)?;
-    let mut result = vec![];
-    for (i, r) in x.iter().enumerate() {
-        let start = if condensed { i + 1 } else { 0 };
-        for s in &x[start..] {
-            result.push(finite(norm(r, s)).map_err(PyValueError::new_err)?)
+type Config = (usize, bool, Option<usize>);
+
+fn metric((features, independent, window): Config) -> Metric {
+    if features == 0 {
+        Metric::Euclidean
+    } else {
+        Metric::Dtw {
+            features,
+            independent,
+            window,
         }
     }
-    Ok(result)
+}
+
+#[pyfunction]
+#[pyo3(signature=(x,condensed,config=(0, false, None)))]
+fn pairwise<'py>(
+    py: Python<'py>,
+    x: Rows,
+    condensed: bool,
+    config: Config,
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let costs = metric(config)
+        .pairwise(&x, condensed)
+        .map_err(PyValueError::new_err)?;
+    Ok(costs.into_pyarray(py))
+}
+
+#[pyfunction]
+fn alignment_cost(x: Vec<f64>, y: Vec<f64>, config: Config) -> PyResult<f64> {
+    metric(config).cost(&x, &y).map_err(PyValueError::new_err)
+}
+
+#[pyfunction]
+#[pyo3(signature=(x,w,k,limit,allow,config,callback))]
+fn pam_direct(
+    x: Rows,
+    w: Vec<f64>,
+    k: usize,
+    limit: usize,
+    allow: bool,
+    config: Config,
+    callback: Option<&Bound<'_, PyAny>>,
+) -> PyResult<Output> {
+    core::validate(&x, &w).map_err(FitError::new_err)?;
+    if let Some(f) = callback {
+        let local = |i: usize, j: usize| {
+            f.call1((i, j))
+                .and_then(|v| v.extract::<f64>())
+                .map_err(Error)
+        };
+        let fit = local.solve(&w, k, limit, allow).map_err(|e| e.0)?;
+        output(Ok(fit))
+    } else {
+        let metric = metric(config);
+        let local = |i: usize, j: usize| metric.cost(&x[i], &x[j]);
+        output(local.solve(&w, k, limit, allow))
+    }
 }
 struct Error(PyErr);
 impl From<&'static str> for Error {
     fn from(s: &'static str) -> Self {
-        Self(PyValueError::new_err(s))
+        Self(FitError::new_err(s))
     }
 }
 #[pyfunction]
@@ -123,6 +202,10 @@ fn path(a: Rows) -> PyResult<Vec<[usize; 2]>> {
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add("FitError", m.py().get_type::<FitError>())?;
+    m.add_function(wrap_pyfunction!(represent, m)?)?;
+    m.add_function(wrap_pyfunction!(alignment_cost, m)?)?;
+    m.add_function(wrap_pyfunction!(pam_direct, m)?)?;
     m.add_function(wrap_pyfunction!(euclidean, m)?)?;
     m.add_function(wrap_pyfunction!(scale, m)?)?;
     m.add_function(wrap_pyfunction!(select, m)?)?;

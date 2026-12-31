@@ -19,23 +19,10 @@ pub fn check(w: &[f64], k: usize) -> Checked<()> {
     Ok(())
 }
 fn means(x: &[Vec<f64>], w: &[f64], labels: &[usize], k: usize) -> Checked<Rows> {
-    let mut m = vec![vec![0.; x[0].len()]; k];
-    let mut totals = vec![0.; k];
-    for ((r, &a), &l) in x.iter().zip(w).zip(labels) {
-        totals[l] += a;
-        for (v, b) in m[l].iter_mut().zip(r) {
-            *v += a * b
-        }
-    }
-    for (r, t) in m.iter_mut().zip(totals) {
-        if t == 0. {
-            return Err("empty cluster");
-        }
-        for v in r {
-            *v = finite(*v / t)?
-        }
-    }
-    Ok(m)
+    crate::memberships(labels, w, k)?
+        .iter()
+        .map(|members| crate::mean(x, w, members))
+        .collect()
 }
 fn sse(x: &[Vec<f64>], w: &[f64], labels: &[usize], means: &[Vec<f64>]) -> Checked<f64> {
     finite(
@@ -43,12 +30,16 @@ fn sse(x: &[Vec<f64>], w: &[f64], labels: &[usize], means: &[Vec<f64>]) -> Check
             .zip(w)
             .zip(labels)
             .filter(|((_, a), _)| **a > 0.)
-            .map(|((r, a), &l)| a * norm(r, &means[l]).powi(2))
+            .map(|((r, a), &l)| {
+                let d = norm(r, &means[l]);
+                a * d * d
+            })
             .sum(),
     )
 }
 fn initial(x: &[Vec<f64>], w: &[f64], draws: &[f64]) -> Checked<Rows> {
     let mut centers = Rows::new();
+    let mut nearest = vec![f64::INFINITY; w.len()];
     let mut costs = w.to_vec();
     for &u in draws {
         let total = finite(costs.iter().sum())?;
@@ -64,18 +55,28 @@ fn initial(x: &[Vec<f64>], w: &[f64], draws: &[f64]) -> Checked<Rows> {
             })
             .or_else(|| costs.iter().rposition(|a| *a > 0.))
             .ok_or("invalid initialization")?;
+        centers.push(x[i].clone());
+        if centers.len() == draws.len() {
+            break;
+        }
+        // Normalize distances before squaring. Sampling probabilities
+        // are unchanged and distinct tiny profiles remain distinguishable.
+        let mut scale = 0f64;
         for (j, r) in x.iter().enumerate() {
-            if w[j] == 0. {
-                continue;
-            }
-            let d = w[j] * norm(r, &x[i]).powi(2);
-            costs[j] = if centers.is_empty() {
-                d
-            } else {
-                costs[j].min(d)
+            if w[j] > 0. {
+                nearest[j] = nearest[j].min(norm(r, &x[i]));
+                scale = scale.max(nearest[j]);
             }
         }
-        centers.push(x[i].clone());
+        if finite(scale)? == 0. {
+            return Err("fewer than k distinct positive-weight profiles");
+        }
+        for j in 0..w.len() {
+            if w[j] > 0. {
+                let d = nearest[j] / scale;
+                costs[j] = w[j] * d * d;
+            }
+        }
     }
     Ok(centers)
 }
@@ -122,6 +123,7 @@ fn choose(runs: impl Iterator<Item = Checked<Fit>>, allow: bool) -> Checked<Fit>
     let mut best: Option<Fit> = None;
     let (mut starts, mut successes) = (0, 0);
     let mut failure = "no valid starts";
+    let mut exhausted = false;
     for run in runs {
         starts += 1;
         let candidate = match run {
@@ -134,7 +136,7 @@ fn choose(runs: impl Iterator<Item = Checked<Fit>>, allow: bool) -> Checked<Fit>
         if candidate.converged == Some(true) {
             successes += 1
         } else if !allow {
-            failure = "no converged start within max_iter";
+            exhausted = true;
             continue;
         }
         if best.as_ref().is_none_or(|b| {
@@ -144,7 +146,11 @@ fn choose(runs: impl Iterator<Item = Checked<Fit>>, allow: bool) -> Checked<Fit>
             best = Some(candidate);
         }
     }
-    let mut fit = best.ok_or(failure)?;
+    let mut fit = best.ok_or(if exhausted {
+        "no converged start within max_iter"
+    } else {
+        failure
+    })?;
     fit.starts = starts;
     fit.successes = successes;
     Ok(fit)
@@ -176,14 +182,19 @@ struct Block {
 }
 impl Block {
     fn cost(&self, b: &Self) -> f64 {
-        self.mass / (self.mass + b.mass) * b.mass * norm(&self.center, &b.center).powi(2)
+        // The square root orders Ward increases without squaring the
+        // distance. Divide the larger mass to keep the ratio in [0.5, 1].
+        let small = self.mass.min(b.mass);
+        let large = self.mass.max(b.mass);
+        small.sqrt() * (large / (small + large)).sqrt() * norm(&self.center, &b.center)
     }
-    fn merge(&mut self, b: Self) {
+    fn merge(&mut self, b: Self) -> Checked<()> {
         let sum = self.mass + b.mass;
         for (a, v) in self.center.iter_mut().zip(b.center) {
-            *a = (*a * self.mass + v * b.mass) / sum
+            *a = crate::average([(*a, self.mass), (v, b.mass)].into_iter(), sum)?;
         }
         self.mass = sum;
+        Ok(())
     }
 }
 pub fn ward(x: &[Vec<f64>], w: &[f64], k: usize) -> Checked<Fit> {
@@ -207,7 +218,7 @@ pub fn ward(x: &[Vec<f64>], w: &[f64], k: usize) -> Checked<Fit> {
             .unwrap();
         finite(cost)?;
         let right = blocks.remove(i + 1);
-        blocks[i].merge(right);
+        blocks[i].merge(right)?;
     }
     let mut nearest = 0;
     let labels: Vec<_> = (0..x.len())

@@ -16,7 +16,7 @@ from ._validation import (
     require,
     weights,
 )
-from .distance import euclidean, pairwise
+from .distance import euclidean, pairwise, resolve
 from .evaluation import ClusterResult, _Buffer, score
 
 
@@ -60,6 +60,35 @@ def _profile(x, indices, selector, w):
     return np.asarray(value, dtype=float).copy(), None
 
 
+def _builtin_selector(selector):
+    for fn, name in (
+        (centroid, "centroid"),
+        (nearest_centroid, "nearest"),
+        (medoid, "medoid"),
+    ):
+        if selector is fn:
+            return name
+    return None
+
+
+def _profiles(x, labels, selector, w, *, weighted, k):
+    name = _builtin_selector(selector)
+    if name is not None:
+        selected = _native.represent(flat(x), w, labels, k, name)
+        values = np.asarray([row for row, _ in selected])
+        return values.reshape(k, *x.shape[1:]), tuple(i for _, i in selected)
+    profiles = [
+        _profile(
+            x,
+            np.flatnonzero((labels == j) & (w > 0)),
+            selector,
+            w if weighted else None,
+        )
+        for j in range(k)
+    ]
+    return np.asarray([p[0] for p in profiles]), tuple(p[1] for p in profiles)
+
+
 def _result(
     x,
     ids,
@@ -75,22 +104,18 @@ def _result(
     w = weights(sample_weight, len(x))
     counts = np.bincount(labels)
     totals = np.bincount(labels, weights=w)
-    require((totals > 0).all(), "cluster has no positive weight")
+    empty = np.flatnonzero(totals <= 0)
+    if len(empty):
+        message = f"cluster {ids[empty[0]]!r} has no positive weight"
+        raise ValueError(message)
+    weighted = sample_weight is not None
     if sources is None:
-        profiles = [
-            _profile(
-                x,
-                np.flatnonzero((labels == j) & (w > 0)),
-                selector,
-                None if sample_weight is None else w,
-            )
-            for j in range(len(ids))
-        ]
-        reps = np.asarray([p[0] for p in profiles])
-        sources = tuple(p[1] for p in profiles)
+        reps, sources = _profiles(
+            x, labels, selector, w, weighted=weighted, k=len(ids)
+        )
     else:
         reps = x[list(sources)]
-    evaluation = score(x, reps, labels, sample_weight, errors)
+    evaluation = score(x, reps, labels, w if weighted else None, errors)
     return ClusterResult(
         _Buffer.freeze(labels),
         _Buffer.freeze(reps),
@@ -122,11 +147,7 @@ def _diagnostic(group, cost, iterations, converged, starts):
     )
 
 
-def _fit(
-    data, k, groups, sample_weight, *, representative, errors, method, run
-):
-    x = data.values
-    w = weights(sample_weight, len(x))
+def _fit_groups(x, w, groups, k, *, method, run, limit):
     g, group_ids = identifiers(
         np.zeros(len(x), dtype=int) if groups is None else groups, len(x)
     )
@@ -136,24 +157,50 @@ def _fit(
     chosen: list[int] = []
     for j, key in enumerate(group_ids):
         rows = np.flatnonzero(g == j)
+        context = f"{method} group {key!r} k={k}"
+        if limit is not None:
+            context += f" max_iter={limit}"
+        local_w = w[rows]
+        require(
+            np.count_nonzero(local_w) >= k,
+            f"{context}: fewer than k positive observations",
+        )
         try:
-            require(
-                np.count_nonzero(w[rows]) >= k,
-                "fewer than k positive observations",
-            )
             local, cost, indices, it, done, starts, successes = run(
-                rows, w[rows]
+                x, rows, local_w
             )
-            require(np.isfinite(objective + cost), "objective overflow")
-        except ValueError as exc:
-            message = f"{method} group {key!r}: {exc}"
+        except _native.FitError as exc:
+            message = f"{context}: {exc}"
             raise ValueError(message) from exc
+        require(
+            np.isfinite(objective + cost), f"{context}: objective overflow"
+        )
         labels[rows] = np.asarray(local) + j * k
         chosen.extend(int(rows[i]) for i in indices)
         objective += cost
         diagnostics.append(
             _diagnostic(key, cost, it, done, (starts, successes))
         )
+    return labels, chosen, objective, tuple(diagnostics)
+
+
+def _fit(
+    data,
+    k,
+    groups,
+    sample_weight,
+    *,
+    representative,
+    errors,
+    method,
+    run,
+    limit=None,
+):
+    x = data.values
+    w = weights(sample_weight, len(x))
+    labels, chosen, objective, diagnostics = _fit_groups(
+        x, w, groups, k, method=method, run=run, limit=limit
+    )
     labels, order = identifiers(labels, len(x))
     sources = (
         tuple(chosen[i] for i in order)
@@ -166,15 +213,15 @@ def _fit(
         tuple(range(len(order))),
         labels,
         selector,
-        sample_weight=sample_weight,
+        sample_weight=w if sample_weight is not None else None,
         errors=errors,
         objective=objective,
-        diagnostics=tuple(diagnostics),
+        diagnostics=diagnostics,
         sources=sources,
     )
     if result.converged is False:
         warnings.warn(
-            f"{method} did not converge within max_iter",
+            f"{method} did not converge within max_iter={limit}",
             RuntimeWarning,
             stacklevel=3,
         )
@@ -198,15 +245,22 @@ class Data:
 
     @property
     def values(self):
-        """Current observation values before or after detachment."""
-        return self._x.view()
+        """Return a writable snapshot without exposing borrowed storage."""
+        return self._x.copy()
 
     @property
     def shape(self):
         return self._x.shape
 
     def __array__(self, dtype=None, copy=None):
-        return np.asarray(self.values, dtype=dtype, copy=copy)
+        """Honor NumPy 2 copy requests and the NumPy 1.x protocol."""
+        if copy is False:
+            require(
+                self._owned and (dtype is None or dtype == self._x.dtype),
+                "cannot export borrowed or converted data without a copy",
+            )
+            return self._x.view()
+        return np.array(self._x, dtype=dtype, copy=True)
 
     def _replace(self, x, inplace):
         if not inplace:
@@ -276,8 +330,15 @@ class Data:
     ):
         """Select profiles from a supplied partition without refitting."""
         codes, ids = identifiers(labels, len(self._x))
+        # Built-ins read the data synchronously. Snapshot the observations
+        # before a custom selector can re-enter Python and change the source.
+        x = (
+            self.values
+            if _builtin_selector(representative) is None
+            else self._x
+        )
         return _result(
-            self._x,
+            x,
             ids,
             codes,
             representative,
@@ -308,10 +369,10 @@ class Data:
         starts = integer(n_init, 1)
         limit = integer(max_iter, 1)
 
-        def run(rows, w):
+        def run(x, rows, w):
             draws = np.random.default_rng(random_state).random((starts, k))
             return _native.kmeans(
-                flat(self._x[rows]), w, draws, limit, tol, allow_unconverged
+                flat(x[rows]), w, draws, limit, tol, allow_unconverged
             )
 
         return _fit(
@@ -322,6 +383,7 @@ class Data:
             representative=representative,
             errors=errors,
             method="kmeans",
+            limit=limit,
             run=run,
         )
 
@@ -337,8 +399,8 @@ class Data:
         """Merge adjacent blocks by minimum weighted Ward increase."""
         k = integer(k, 1)
 
-        def run(rows, w):
-            return _native.ward(flat(self._x[rows]), w, k)
+        def run(x, rows, w):
+            return _native.ward(flat(x[rows]), w, k)
 
         return _fit(
             self,
@@ -371,26 +433,22 @@ class Data:
         require(callable(distance), "distance must be callable")
         d = None
         if precomputed is not None:
-            d = np.asarray(precomputed, dtype=float)
+            costs = np.require(
+                precomputed, dtype=float, requirements=["C", "A"]
+            )
             require(
-                d.shape in ((n, n), (n * (n - 1) // 2,)),
+                costs.shape in ((n, n), (n * (n - 1) // 2,)),
                 "incompatible precomputed distances",
             )
+            d = costs.ravel()
 
-        def run(rows, w):
-            if d is None:
-                local = pairwise(self._x[rows], distance, None)
-                return _native.pam(
-                    local.ravel(),
-                    np.arange(len(rows)),
-                    len(rows),
-                    w,
-                    k,
-                    limit,
-                    allow_unconverged,
-                )
-            return _native.pam(
-                d.ravel(), rows, n, w, k, limit, allow_unconverged
+        def run(x, rows, w):
+            if d is not None:
+                return _native.pam(d, rows, n, w, k, limit, allow_unconverged)
+            local = x[rows]
+            config, callback = resolve(local, distance)
+            return _native.pam_direct(
+                flat(local), w, k, limit, allow_unconverged, config, callback
             )
 
         return _fit(
@@ -401,5 +459,6 @@ class Data:
             representative=representative,
             errors=errors,
             method="kmedoids",
+            limit=limit,
             run=run,
         )

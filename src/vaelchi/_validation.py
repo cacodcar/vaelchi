@@ -34,11 +34,13 @@ def array(value):
 
 
 def flat(x):
-    return x.reshape(len(x), -1)
+    return np.require(
+        x.reshape(len(x), -1), dtype=float, requirements=["C", "A"]
+    )
 
 
 def weights(w, n):
-    a = np.ones(n) if w is None else np.asarray(w, dtype=float)
+    a = np.ones(n) if w is None else np.array(w, dtype=float, copy=True)
     require(
         a.shape == (n,) and (a >= 0).all() and 0 < a.sum() < np.inf,
         "expected finite nonnegative sample_weight with positive sum",

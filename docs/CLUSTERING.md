@@ -19,8 +19,13 @@ profiles = daily.represent(fit.labels, representative=nearest_centroid)
 `reshape` requires complete periods. Choose `trim(n)` or `pad(n, value=0)`
 explicitly for trailing observations. Padded steps participate fully.
 Transformations return the same object unless passed `inplace=False`.
-A compatible NumPy array can remain shared until the first write. Pass
-`copy=True` for immediate isolation. The default reduction acts separately
+A compatible NumPy array can remain shared until the first write. Changes
+to that array are visible while it is borrowed. Pass `copy=True` for
+immediate isolation. Both `daily.values` and `np.asarray(daily)` give
+writable snapshots. An explicit NumPy 2 request for `copy=False` requires
+owned data of the requested dtype.
+
+The default reduction acts separately
 on each feature across observations and steps. Explicit `axis=None` acts
 globally. Standardization uses population deviation and maps constants to
 zero. Normalization divides by the maximum, falling back to the largest
@@ -31,6 +36,12 @@ one parent, fit `daily.standardize(axis=0, inplace=False).ahc(2)` and pass
 its labels to `daily.represent` to select profiles in original units.
 Repeat the scaling separately for each parent. Initialization sequences
 and exact ties can change between backends.
+
+Energia 2.5.0 declares `vaelchi>=0.3.0,<0.4`. Keep that dependency in
+published installations. A separate integration check with Energia
+revision `d641677` pinned to this candidate compared the representative-day
+example with the published pairing. Labels, indices, weights and reconstructed
+totals in original units agreed. This check covers the example only.
 
 ## Fitting and selection
 
@@ -43,12 +54,21 @@ and exact ties can change between backends.
 - `kmedoids` uses greedy BUILD followed by improving single swaps until
   a local minimum. By default it returns the fitted medoids. Costs run
   from observations to candidates and must have zero diagonal.
+  BUILD adds a medoid only if it improves a positive-weight row. Each
+  selected medoid belongs to its own cluster even on a zero-cost tie.
+  Other ties go to the earliest source. Direct fits compute candidate
+  columns on demand, so a custom distance may run repeatedly for the
+  same pair. Use a deterministic callable or supply precomputed costs.
 - `daily.pairwise()` returns a condensed vector in SciPy order.
   Arbitrary callables default to a dense directed matrix. Use
   `condensed=True` only for symmetric distances with zero diagonal.
   Pass the output as `precomputed=D` to reuse it unchanged across fits.
   Keep row order and preprocessing identical. Shape checks cannot detect
   a permutation. For time-series dissimilarity use `distance=dtw`.
+  A flat observation with several features is one multivariate step.
+  A standalone call `dtw(x, y)` treats each 1-D argument
+  as a sequence of scalar steps. Use `functools.partial(dtw, window=1)`
+  to configure a distance for `pairwise` or `kmedoids`.
 - Iterative fits require convergence unless `allow_unconverged=True`.
   This option admits valid iteration-limited candidates and warns if one
   wins. Equal objectives favor convergence, then the earliest start.
@@ -59,6 +79,8 @@ and exact ties can change between backends.
   `centroid` for a synthetic profile. Custom selectors receive members
   with positive weight and return a local integer index or a profile array.
   Explicit weights are passed as `sample_weight=` to selectors and errors.
+  Callback arguments are isolated copies. Changing an argument does
+  not affect later callbacks or the fit. Exceptions propagate to the caller.
 
 ## Reading results
 

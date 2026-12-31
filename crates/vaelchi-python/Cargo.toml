@@ -10,3 +10,4 @@ crate-type = ["cdylib"]
 [dependencies]
 vaelchi-core = { path = "../vaelchi-core" }
 pyo3 = { version = "=0.25.1", features = ["extension-module"] }
+numpy = "=0.25.0"
