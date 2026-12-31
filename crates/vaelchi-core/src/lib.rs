@@ -31,7 +31,17 @@ pub fn validate(x: &[impl AsRef<[f64]>], w: &[f64]) -> Checked<usize> {
     Ok(p)
 }
 pub fn norm(x: &[f64], y: &[f64]) -> f64 {
-    x.iter().zip(y).fold(0f64, |d, (a, b)| d.hypot(a - b))
+    if let ([a], [b]) = (x, y) {
+        return (a - b).abs();
+    }
+    // Accumulate ordinary squared distances with a single square root.
+    // Fall back to scaled hypot when squaring can lose the result.
+    let squared: f64 = x.iter().zip(y).map(|(a, b)| (a - b).powi(2)).sum();
+    if squared.is_finite() && squared >= f64::MIN_POSITIVE * x.len() as f64 {
+        squared.sqrt()
+    } else {
+        x.iter().zip(y).fold(0f64, |d, (a, b)| d.hypot(a - b))
+    }
 }
 /// Compensate for cancellation, including a small term between two large ones.
 #[derive(Default, Clone, Copy)]
