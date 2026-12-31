@@ -200,7 +200,8 @@ fn path(a: Rows) -> PyResult<Vec<[usize; 2]>> {
     core::distance::path(&a).map_err(PyValueError::new_err)
 }
 
-#[pymodule]
+// Keep borrowed NumPy buffers under the GIL on free-threaded Python too.
+#[pymodule(gil_used = true)]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("FitError", m.py().get_type::<FitError>())?;
     m.add_function(wrap_pyfunction!(represent, m)?)?;
