@@ -6,6 +6,21 @@ Vaelchi is a **pre-alpha** Python package for time-series analysis, including
 preprocessing, clustering, and representative periods. Its API may change in
 later releases.
 
+## Clustering in 0.4.0
+
+```python
+from vaelchi import Data, centroid
+
+days = Data([0, 1, 10, 11, 0, 1, 10, 11]).reshape(2)
+fit = days.kmedoids(2)
+means = days.represent(fit.labels, representative=centroid)
+print(fit.objective, means.errors["sse"])
+```
+
+The new methods use the supplied scale. Call `standardize()` explicitly
+when needed. `dtw(x, y)` now returns a scalar. Use `dtw_path(dtw_matrix(x, y))`
+for an alignment. Building from source requires stable Rust and Cargo.
+
 ## Installation
 
 Python 3.12 or newer is required.
@@ -19,7 +34,7 @@ python -m pip install vaelchi
 - Cluster consecutive periods with adjacency-constrained agglomerative
   hierarchical clustering (AHC).
 - Group nonadjacent periods with reproducible Euclidean k-means.
-- Align unequal-length scalar sequences with exact absolute-cost DTW.
+- Align multivariate sequences with shared or independent DTW paths.
 - Use shared clustering results while retaining `AHCResult` compatibility.
 - Complete timestamped calendars and fill missing values using forward fill,
   backward fill, or time interpolation.

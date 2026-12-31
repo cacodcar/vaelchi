@@ -2,7 +2,7 @@
 
 Releases use the `Publish to PyPI` workflow in `.github/workflows/release.yml`.
 It runs the full quality workflow on Python 3.12 and 3.13, verifies that the tag
-matches the package version, and publishes the validated Python 3.12 wheel and
+matches the package version, and publishes the six tested wheels for Linux x86-64, macOS arm64 and Windows x86-64 plus one
 source distribution through PyPI Trusted Publishing.
 
 ## One-time PyPI setup

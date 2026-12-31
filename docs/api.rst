@@ -23,6 +23,24 @@ The ordinary Vaelchi installation does not require h5pyd or remote access.
 Clustering
 ----------
 
+.. autoclass:: Data
+   :members:
+
+.. autofunction:: centroid
+
+.. autofunction:: nearest_centroid
+
+.. autofunction:: medoid
+
+.. autofunction:: euclidean
+
+.. autofunction:: evaluate
+
+.. autoclass:: Evaluation
+
+Legacy functions
+~~~~~~~~~~~~~~~~
+
 .. autofunction:: ahc
 
 .. autofunction:: kmeans

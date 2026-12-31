@@ -7,7 +7,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from vaelchi import DTWResult, dtw, dtw_matrix, dtw_path
+from vaelchi import DTWResult
+from vaelchi.algorithms.dtw import dtw, dtw_matrix, dtw_path
 
 
 def _paths(i, j):

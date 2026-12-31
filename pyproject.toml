@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin==1.9.6"]
+build-backend = "maturin"
 
 [project]
 name = "vaelchi"
-version = "0.3.0"
+version = "0.4.0"
 authors = [
   { name="Rahul Kakodkar", email="cacodcar@gmail.com" },
 ]
@@ -78,7 +78,24 @@ mypy_path = ["$MYPY_CONFIG_FILE_DIR/src", "$MYPY_CONFIG_FILE_DIR/tools"]
 module = ["sklearn", "sklearn.*"]
 follow_untyped_imports = true
 
-#  ship only the Vaelchi source namespace.
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["vaelchi", "vaelchi.*"]
+[tool.maturin]
+python-source = "src"
+module-name = "vaelchi._native"
+manifest-path = "crates/vaelchi-python/Cargo.toml"
+locked = true
+include = [
+    {path = "examples/*.py", format = "sdist"},
+    {path = "docs/**/*", format = "sdist"},
+    {path = "tests/**/*.py", format = "sdist"},
+    {path = "tests/native/cases.json", format = "sdist"},
+    {path = "tools/*.py", format = "sdist"},
+    {path = "requirements/*", format = "sdist"},
+    {path = "CHANGELOG.md", format = "sdist"},
+    {path = "README.md", format = "sdist"},
+    {path = "conftest.py", format = "sdist"},
+    {path = ".coveragerc", format = "sdist"},
+    {path = ".readthedocs.yml", format = "sdist"},
+    {path = "ruff.toml", format = "sdist"},
+    {path = "tox.ini", format = "sdist"},
+]
+exclude = ["**/__pycache__/**", "docs/_build/**"]

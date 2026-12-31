@@ -1,0 +1,1132 @@
+{
+  "format": 1,
+  "spec_revision": 30,
+  "date": "2026-12-30",
+  "source": "https://github.com/cacodcar/vaelchi/commit/14bde99d95f7945be5adb16346ec7f78cd3f06ed",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux x86_64",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "sklearn": "1.8.0",
+    "threads": 1
+  },
+  "source_sha256": {
+    "examples/representative_days.py": "3ec360465ab1a028f214724bcc6eb28c15f79d9b32e5767c68a5c1f884f0ebbd",
+    "src/vaelchi/__init__.py": "6810c9ee179ec3fc17626ec8bd63e08b8be16b02656f12246d9c4e5b1c732066",
+    "src/vaelchi/algorithms/__init__.py": "3643d3c30fabfe7ee4858af25fd8df49d6c482df545297caf6fe0fa51b66b9b9",
+    "src/vaelchi/algorithms/_shared.py": "eabee58d3df97162504bbf71c85ed2139b4b3733cede5c7b5826f884c263fd66",
+    "src/vaelchi/algorithms/ahc.py": "1b677634d0c21608893b265511a971419064532227d0c48cbb011a0922a1b309",
+    "src/vaelchi/algorithms/dtw.py": "22bc7d3559ebe03fa98a1ca833617dad6beda0a74d6dccef93ddb29bcd050e6e",
+    "src/vaelchi/algorithms/kmeans.py": "02753e688c6a01f329c120c10e6045590f20c8abb376fdca6526e92ed5a76919",
+    "src/vaelchi/functions/legacy.py": "555f466a85c9d7a937fc29354109c18384031ef928bc7fce52c0b830d4fc521c",
+    "src/vaelchi/nsrdb.py": "4b6f10d141e57562d9ccf8ce4c48cc8882c071c3210b0868bd2dacdc0276f934",
+    "src/vaelchi/preprocessing.py": "a7ce958028c3c0bc5e9b5a5c6f0cf5f39d58db8a1d01178d3c2bb6916040c108",
+    "src/vaelchi/result.py": "875477341ce6c30984de15bc8a754c864daa6e0598bcd21b063ee10d94074127",
+    "src/vaelchi/scaling.py": "1c9aded7040b9ea42a60d977fd14d28855127ab1642ea7524e8ab2490dc499eb"
+  },
+  "notes": [
+    "baseline records observed outputs of 0.3.0 source with its default preprocessing.",
+    "targets records independently calculated mathematical checks for the planned interface. No Rust code was run.",
+    "Only baseline is an execution of Vaelchi. Scalar profile examples omit singleton step and feature axes. Indices start at zero. Metrics use reconstruction minus input.",
+    "Explicit initial centers and candidate orders are kernel test inputs. Numbers in targets are on the input scale unless the case requests scaling.",
+    "Target cases with policy=proposal use a recommended implementation convention beyond Q1\u2013Q44."
+  ],
+  "baseline": [
+    {
+      "id": "kmeans-standardized",
+      "method": "kmeans",
+      "args": [
+        [
+          0,
+          1,
+          8,
+          10
+        ]
+      ],
+      "kwargs": {
+        "periods": 2
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          2
+        ],
+        "weights": [
+          2,
+          2
+        ],
+        "representatives": [
+          [
+            [
+              0.0
+            ]
+          ],
+          [
+            [
+              8.0
+            ]
+          ]
+        ],
+        "inertia": 0.13377926421404684,
+        "reconstruction_error": 0.2675585284280937,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "kmeans-parents",
+      "method": "kmeans",
+      "args": [
+        [
+          0,
+          2,
+          10,
+          14
+        ]
+      ],
+      "kwargs": {
+        "periods": 1,
+        "parent_length": 2
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          2
+        ],
+        "weights": [
+          2,
+          2
+        ],
+        "representatives": [
+          [
+            [
+              0.0
+            ]
+          ],
+          [
+            [
+              10.0
+            ]
+          ]
+        ],
+        "inertia": 4.0,
+        "reconstruction_error": 8.0,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "ahc-standardized",
+      "method": "ahc",
+      "args": [
+        [
+          0,
+          1,
+          8,
+          10
+        ]
+      ],
+      "kwargs": {
+        "periods": 2
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          2
+        ],
+        "weights": [
+          2,
+          2
+        ],
+        "representatives": [
+          [
+            [
+              0.0
+            ]
+          ],
+          [
+            [
+              8.0
+            ]
+          ]
+        ],
+        "inertia": 0.13377926421404684,
+        "reconstruction_error": 0.2675585284280937,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "ahc-parents",
+      "method": "ahc",
+      "args": [
+        [
+          0,
+          2,
+          10,
+          14
+        ]
+      ],
+      "kwargs": {
+        "periods": 1,
+        "parent_length": 2
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          2
+        ],
+        "weights": [
+          2,
+          2
+        ],
+        "representatives": [
+          [
+            [
+              0.0
+            ]
+          ],
+          [
+            [
+              10.0
+            ]
+          ]
+        ],
+        "inertia": 4.0,
+        "reconstruction_error": 8.0,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "ordered-duplicates",
+      "method": "ahc",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          8,
+          1,
+          1
+        ]
+      ],
+      "kwargs": {
+        "periods": 3
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "representative_indices": [
+          0,
+          2,
+          4
+        ],
+        "weights": [
+          2,
+          2,
+          2
+        ],
+        "representatives": [
+          [
+            [
+              1.0
+            ]
+          ],
+          [
+            [
+              8.0
+            ]
+          ],
+          [
+            [
+              1.0
+            ]
+          ]
+        ],
+        "inertia": 0.0,
+        "reconstruction_error": 0.0,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "representative-days",
+      "method": "ahc",
+      "args": [
+        [
+          10,
+          12,
+          14,
+          10,
+          10,
+          12,
+          14,
+          10,
+          10,
+          12,
+          14,
+          10,
+          20,
+          24,
+          28,
+          20,
+          20,
+          24,
+          28,
+          20,
+          20,
+          24,
+          28,
+          20
+        ],
+        [
+          15,
+          18,
+          22,
+          16,
+          15,
+          18,
+          22,
+          16,
+          15,
+          18,
+          22,
+          16,
+          25,
+          28,
+          32,
+          26,
+          25,
+          28,
+          32,
+          26,
+          25,
+          28,
+          32,
+          26
+        ]
+      ],
+      "kwargs": {
+        "periods": 2,
+        "period_length": 4,
+        "selection": "nearest_centroid"
+      },
+      "observed": {
+        "labels": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          3
+        ],
+        "weights": [
+          3,
+          3
+        ],
+        "representatives": [
+          [
+            [
+              10.0,
+              15.0
+            ],
+            [
+              12.0,
+              18.0
+            ],
+            [
+              14.0,
+              22.0
+            ],
+            [
+              10.0,
+              16.0
+            ]
+          ],
+          [
+            [
+              20.0,
+              25.0
+            ],
+            [
+              24.0,
+              28.0
+            ],
+            [
+              28.0,
+              32.0
+            ],
+            [
+              20.0,
+              26.0
+            ]
+          ]
+        ],
+        "inertia": 0.0,
+        "reconstruction_error": 0.0,
+        "selection": "nearest_centroid"
+      }
+    },
+    {
+      "id": "endpoint",
+      "method": "dtw",
+      "args": [
+        [
+          0,
+          10
+        ],
+        [
+          10
+        ]
+      ],
+      "kwargs": {},
+      "observed": {
+        "distance": 10.0,
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "shift",
+      "method": "dtw",
+      "args": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "kwargs": {},
+      "observed": {
+        "distance": 0.0,
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "weighted-nearest_centroid",
+      "operation": "kmeans",
+      "inputs": {
+        "x": [
+          0,
+          3,
+          4
+        ],
+        "k": 1,
+        "sample_weight": [
+          1,
+          0,
+          3
+        ],
+        "representative": "nearest_centroid"
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          0
+        ],
+        "counts": [
+          3
+        ],
+        "weights": [
+          4
+        ],
+        "objective": 12.0,
+        "representatives": [
+          4
+        ],
+        "representative_indices": [
+          2
+        ],
+        "errors": {
+          "sse": 16,
+          "mse": 4.0,
+          "mae": 1.0,
+          "rmse": 2.0,
+          "max_abs": 4,
+          "bias": 1.0
+        }
+      },
+      "check": "Direct weighted sums with positive weights only."
+    },
+    {
+      "id": "weighted-centroid",
+      "operation": "kmeans",
+      "inputs": {
+        "x": [
+          0,
+          3,
+          4
+        ],
+        "k": 1,
+        "sample_weight": [
+          1,
+          0,
+          3
+        ],
+        "representative": "centroid"
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          0
+        ],
+        "counts": [
+          3
+        ],
+        "weights": [
+          4
+        ],
+        "objective": 12.0,
+        "representatives": [
+          3
+        ],
+        "representative_indices": [
+          null
+        ],
+        "errors": {
+          "sse": 12,
+          "mse": 3.0,
+          "mae": 1.5,
+          "rmse": 1.7320508075688772,
+          "max_abs": 3,
+          "bias": 0.0
+        }
+      },
+      "check": "Direct weighted sums with positive weights only."
+    },
+    {
+      "id": "rescore",
+      "operation": "evaluate",
+      "inputs": {
+        "actual": [
+          0,
+          3,
+          4
+        ],
+        "reconstructed": [
+          4,
+          4,
+          4
+        ],
+        "weights": [
+          [
+            1,
+            0,
+            3
+          ],
+          null,
+          [
+            3,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": {
+        "sse": [
+          16,
+          17,
+          48
+        ]
+      },
+      "check": "Recompute scores with new weights."
+    },
+    {
+      "id": "input-scale",
+      "operation": "kmeans_and_ward",
+      "inputs": {
+        "x": [
+          0,
+          1,
+          8,
+          10
+        ],
+        "k": 2,
+        "representative": "nearest_centroid"
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "representative_indices": [
+          0,
+          2
+        ],
+        "objective": 2.5,
+        "errors": {
+          "sse": 5,
+          "mse": 1.25,
+          "mae": 0.75,
+          "rmse": 1.118033988749895,
+          "max_abs": 2,
+          "bias": -0.75
+        }
+      },
+      "check": "Within-pair sums on the original scale. For K-means start at 0 and 8."
+    },
+    {
+      "id": "interleaved",
+      "operation": "kmeans",
+      "inputs": {
+        "x": [
+          0,
+          10,
+          2,
+          14
+        ],
+        "groups": [
+          "A",
+          "B",
+          "A",
+          "B"
+        ],
+        "k": 1,
+        "representative": "centroid"
+      },
+      "expected": {
+        "labels": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "counts": [
+          2,
+          2
+        ],
+        "weights": [
+          2,
+          2
+        ],
+        "reconstructed": [
+          1,
+          12,
+          1,
+          12
+        ],
+        "objective": 10
+      },
+      "check": "Compute means separately and restore input order."
+    },
+    {
+      "id": "start-4",
+      "operation": "lloyd_candidate",
+      "inputs": {
+        "x": [
+          0,
+          1,
+          4,
+          7,
+          8,
+          13
+        ],
+        "centers": [
+          4,
+          13
+        ],
+        "max_iter": 2,
+        "tol": 0
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "centers": [
+          4.0,
+          13.0
+        ],
+        "iterations": 1,
+        "objective": 50.0,
+        "converged": true
+      },
+      "check": "Exact rational assignment and mean updates. Score the returned memberships."
+    },
+    {
+      "id": "start-0",
+      "operation": "lloyd_candidate",
+      "inputs": {
+        "x": [
+          0,
+          1,
+          4,
+          7,
+          8,
+          13
+        ],
+        "centers": [
+          0,
+          1
+        ],
+        "max_iter": 2,
+        "tol": 0
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "centers": [
+          0.5,
+          8.0
+        ],
+        "iterations": 2,
+        "objective": 42.5,
+        "converged": false
+      },
+      "check": "Exact rational assignment and mean updates. Score the returned memberships."
+    },
+    {
+      "id": "ward-separated",
+      "operation": "ward",
+      "inputs": {
+        "x": [
+          1,
+          1,
+          8,
+          8,
+          1,
+          1
+        ],
+        "sample_weight": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 3
+      },
+      "expected": {
+        "labels": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "weights": [
+          2,
+          2,
+          2
+        ],
+        "objective": 0.0,
+        "merges": [
+          [
+            [
+              0,
+              1
+            ],
+            0.0
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            0.0
+          ],
+          [
+            [
+              4,
+              5
+            ],
+            0.0
+          ]
+        ]
+      },
+      "check": "Enumerate adjacent merges by recomputing within-block SSE from scratch. Trace records merged member indices and incremental SSE. Equal costs use the leftmost pair.",
+      "policy": "proposal"
+    },
+    {
+      "id": "ward-weighted",
+      "operation": "ward",
+      "inputs": {
+        "x": [
+          0,
+          3,
+          7
+        ],
+        "sample_weight": [
+          10,
+          10,
+          1
+        ],
+        "k": 2
+      },
+      "expected": {
+        "labels": [
+          0,
+          1,
+          1
+        ],
+        "weights": [
+          10,
+          11
+        ],
+        "objective": 14.545454545454545,
+        "merges": [
+          [
+            [
+              1,
+              2
+            ],
+            14.545454545454545
+          ]
+        ]
+      },
+      "check": "Enumerate adjacent merges by recomputing within-block SSE from scratch. Trace records merged member indices and incremental SSE. Equal costs use the leftmost pair.",
+      "policy": "proposal"
+    },
+    {
+      "id": "pam-swap",
+      "operation": "kmedoids",
+      "inputs": {
+        "x": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "k": 2,
+        "distance": "euclidean"
+      },
+      "expected": {
+        "build_indices": [
+          2,
+          4
+        ],
+        "build_objective": 5,
+        "representative_indices": [
+          1,
+          4
+        ],
+        "labels": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "objective": 4,
+        "condensed": [
+          1.0,
+          2.0,
+          4.0,
+          5.0,
+          6.0,
+          1.0,
+          3.0,
+          4.0,
+          5.0,
+          2.0,
+          3.0,
+          4.0,
+          1.0,
+          2.0,
+          1.0
+        ]
+      },
+      "check": "Check greedy BUILD then enumerate all 15 pairs. Indices 1 and 4 uniquely minimize this case. The reference gives no general global guarantee.",
+      "policy": "proposal"
+    },
+    {
+      "id": "pam-weighted",
+      "operation": "kmedoids",
+      "inputs": {
+        "x": [
+          0,
+          4,
+          10
+        ],
+        "k": 1,
+        "sample_weight": [
+          5,
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "representative_indices": [
+          0
+        ],
+        "objective": 14,
+        "candidate_costs": [
+          14,
+          26,
+          56
+        ]
+      },
+      "check": "Score all three possible medoids."
+    },
+    {
+      "id": "shared-vs-independent",
+      "operation": "dtw",
+      "inputs": {
+        "x": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": {
+        "shared": 2.0,
+        "independent": 0.0
+      },
+      "check": "Enumerate every legal endpoint-to-endpoint path for joint and independent local costs."
+    },
+    {
+      "id": "window",
+      "operation": "dtw",
+      "inputs": {
+        "x": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "y": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "windows": [
+          0,
+          1,
+          null
+        ]
+      },
+      "expected": {
+        "costs": [
+          2.0,
+          0.0,
+          0.0
+        ]
+      },
+      "check": "Enumerate legal paths with and without a displacement bound."
+    },
+    {
+      "id": "axis-omission",
+      "operation": "standardize",
+      "inputs": {
+        "features": [
+          [
+            0,
+            1,
+            4,
+            7
+          ],
+          [
+            10,
+            14,
+            18,
+            22
+          ]
+        ],
+        "period_length": 2
+      },
+      "expected": {
+        "omitted": [
+          [
+            [
+              -1.0954451150103321,
+              -1.3416407864998738
+            ],
+            [
+              -0.7302967433402214,
+              -0.4472135954999579
+            ]
+          ],
+          [
+            [
+              0.3651483716701107,
+              0.4472135954999579
+            ],
+            [
+              1.4605934866804429,
+              1.3416407864998738
+            ]
+          ]
+        ],
+        "axis_none": [
+          [
+            [
+              -1.269490899084016,
+              0.0668153104781061
+            ],
+            [
+              -1.1358602781278035,
+              0.6013377943029549
+            ]
+          ],
+          [
+            [
+              -0.7349684152591671,
+              1.1358602781278035
+            ],
+            [
+              -0.33407655239053047,
+              1.6703827619526523
+            ]
+          ]
+        ],
+        "axis_zero": [
+          [
+            [
+              -1.0,
+              -1.0
+            ],
+            [
+              -1.0,
+              -1.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0
+            ]
+          ]
+        ]
+      },
+      "check": "NumPy population standard deviations over the indicated axes. Arrays are observations by steps by features.",
+      "policy": "proposal"
+    }
+  ]
+}

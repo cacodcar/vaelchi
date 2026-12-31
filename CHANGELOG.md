@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### 0.4.0
+
+- Add Rust-backed Data transformations, weighted K-means, adjacent Ward
+  clustering and PAM with independent groups and reusable distances.
+- Add immutable ClusterResult and Evaluation, external assignments, custom
+  representatives and feature-level reconstruction measures.
+- Change top-level dtw to a scalar distance with windows and multivariate
+  alignment. Use dtw_matrix and dtw_path for explicit paths. Legacy DTW
+  and clustering results remain in vaelchi.algorithms.dtw and vaelchi.result.
+- Source builds now require Rust and Cargo.
+
+
 ## 0.3.0 — 2026-11-22
 
 - Add public `normalize`, `scaling`, and `fetch_nsrdb_data` functions from

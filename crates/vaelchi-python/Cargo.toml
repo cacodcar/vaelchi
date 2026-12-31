@@ -1,0 +1,13 @@
+[package]
+name = "vaelchi-python"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+vaelchi-core = { path = "../vaelchi-core" }
+pyo3 = "=0.29.3"
+numpy = "=0.29.0"

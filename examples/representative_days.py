@@ -9,10 +9,10 @@ import json
 
 import numpy as np
 
-from vaelchi import AHCResult, ahc
+from vaelchi import ClusterResult, Data
 
 
-def representative_days() -> AHCResult:
+def representative_days() -> ClusterResult:
     """Reduce two groups of three identical days to two observed profiles."""
     demand = np.concatenate(
         [np.tile([10, 12, 14, 10], 3), np.tile([20, 24, 28, 20], 3)],
@@ -20,13 +20,7 @@ def representative_days() -> AHCResult:
     temperature = np.concatenate(
         [np.tile([15, 18, 22, 16], 3), np.tile([25, 28, 32, 26], 3)],
     )
-    return ahc(
-        demand,
-        temperature,
-        periods=2,
-        period_length=4,
-        selection="nearest_centroid",
-    )
+    return Data(demand, temperature).reshape(4).ahc(2)
 
 
 if __name__ == "__main__":
