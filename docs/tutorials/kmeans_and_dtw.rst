@@ -22,7 +22,7 @@ timesteps. K-means groups similar days even when they are not adjacent:
 
 Use one group identifier per day to fit years independently. Each group
 receives the same number of clusters. Standardize explicitly if the features
-need rescaling. See the migration notes in :doc:`../CLUSTERING`.
+need rescaling. See :doc:`../migration`.
 
 Aligning sequences with DTW
 ----------------------------
@@ -47,3 +47,13 @@ Runnable example
 
 .. literalinclude:: ../../examples/kmeans_and_dtw.py
    :language: python
+
+From a distance to a group
+--------------------------
+
+:func:`vaelchi.dtw` returns a cost for one pair. Use
+:func:`~vaelchi.dtw_matrix` and :func:`~vaelchi.dtw_path` to inspect the
+matched steps. :meth:`~vaelchi.Data.kmeans` always fits in Euclidean
+coordinates. To group profiles by alignment cost, pass a distance to
+:meth:`~vaelchi.Data.kmedoids`. In :doc:`alignment`, allowing one step
+of movement changes which two peaks belong together.

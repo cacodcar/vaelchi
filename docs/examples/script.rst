@@ -1,6 +1,9 @@
 Runnable example
 ================
 
+This historical script uses :func:`vaelchi.ahc`. For the current
+:class:`vaelchi.Data` interface, see :doc:`energy` and :doc:`../migration`.
+
 From an installed Vaelchi environment, run this command at the repository root:
 
 .. code-block:: console

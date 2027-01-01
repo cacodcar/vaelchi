@@ -43,6 +43,9 @@ myst_enable_extensions = [
     "colon_fence",
     "substitution",
 ]
+# Copy runnable input from the interactive examples, omitting prompts and output.
+copybutton_prompt_text = r">>> |[.]{3} "
+copybutton_prompt_is_regexp = True
 autosummary_generate = True
 add_module_names = False
 autodoc_member_order = "bysource"

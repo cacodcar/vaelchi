@@ -50,6 +50,8 @@ jobs:
       - name: Install test, quality, and documentation tools
         run: python -m pip install -c docs/_shared/constraints.txt -e '.[test,quality,docs]'
       - run: python docs/_tools/render_bicycle.py --check
+      - name: Check guide, application and migration examples
+        run: PYTHONPATH=examples python -m doctest docs/tutorials/*.rst docs/examples/*.rst docs/migration.rst
       - name: Build source distribution and wheel
         run: python -m build
       - name: Validate installed wheel and example

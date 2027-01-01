@@ -1,7 +1,7 @@
 Filling missing calendar values
 ===============================
 
-``vaelchi.fill_missing_values`` completes a timestamp-indexed pandas Series or
+:func:`vaelchi.fill_missing_values` completes a timestamp-indexed pandas Series or
 DataFrame. It inserts missing calendar rows and fills missing cells using the
 chosen policy. The result preserves column names and physical units for
 further analysis.
@@ -48,3 +48,27 @@ input timestamps are used. Only observations inside the requested window supply
 values. Timezones and leap days are preserved, and ``freq="h"`` creates an hourly
 calendar. Observations must fall on the requested grid: this function does not
 aggregate or resample off-grid observations. Duplicate timestamps are rejected.
+
+Check the clock before grouping
+-------------------------------
+
+A meter reports 2 MW at midnight and 6 MW at noon. A missing 6 am row
+would put noon in the second slot of the day. Compare two assumptions
+about the gap on a six-hour grid.
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> from vaelchi import fill_missing_values
+   >>> times = pd.to_datetime(["2026-06-01 00:00", "2026-06-01 12:00"])
+   >>> meter = pd.Series([2.0, 6.0], index=times)
+   >>> fill_missing_values(meter, freq="6h").tolist()
+   [2.0, 2.0, 6.0]
+   >>> filled = fill_missing_values(meter, freq="6h", method="time")
+   >>> filled.tolist()
+   [2.0, 4.0, 6.0]
+
+A steady ramp gives 4 MW at 6 am. Carrying the earlier reading forward
+gives 2 MW. Neither method supplies the missing 6 pm endpoint by default.
+Check the requested time range and any remaining gaps before
+:doc:`forming complete periods <preparation>`.
