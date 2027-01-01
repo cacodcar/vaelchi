@@ -91,7 +91,8 @@ html[data-theme] .bd-content img[src*="/badge.svg"] {
   filter: none;
 }
 
-/* Keep long Python signatures inside narrow reference columns. */
+/* Wrap signatures and long revision IDs in narrow API entries. */
+.bd-article dl.py,
 .bd-article .sig {
   overflow-wrap: anywhere;
 }
