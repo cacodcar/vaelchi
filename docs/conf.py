@@ -73,3 +73,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "_shared"))
 from family_docs import configure
 
 configure(globals(), Path(__file__).resolve().parent)
+
+
+def setup(app):
+    """Load the bicycle controls only on the opening page."""
+    def lesson_assets(app, pagename, templatename, context, doctree):
+        if pagename == "index":
+            app.add_css_file("bicycle/lesson.css")
+            app.add_js_file("bicycle/lesson.js", defer="defer")
+
+    app.connect("html-page-context", lesson_assets)

@@ -10,11 +10,16 @@ Install Vaelchi from PyPI in a virtual environment:
 
    python -m venv .venv
    source .venv/bin/activate
-   python -m pip install vaelchi
+   python -m pip install vaelchi==0.4.0
    python -c "import vaelchi; print(vaelchi.__version__)"
 
-The version check prints the installed version. On Windows, activate the
+Look for ``0.4.0``. On Windows, activate the
 environment with ``.venv\Scripts\activate`` instead.
+
+Next, :doc:`run the bicycle example <clustering>`.
+
+Building from source
+--------------------
 
 Source builds require stable Rust and Cargo. Clone the repository and install the
 optional tools:

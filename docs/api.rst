@@ -75,3 +75,10 @@ replacement. Its documented boundary and window limitations also remain.
 
 .. automodule:: vaelchi.functions.legacy
    :members:
+
+Indices and tables
+------------------
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`
