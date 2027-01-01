@@ -1,24 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 0 624 270" class="bicycle-chart" role="img">
-<title>Wednesday 3–6 pm: 120 crossings recorded, 80 reconstructed</title>
-<rect x="199" y="35" width="80" height="197" fill="currentColor" opacity=".06"/>
-<text x="79" y="258">Mon</text>
-<text x="159" y="258">Tue</text>
-<text x="239" y="258">Wed</text>
-<text x="319" y="258">Thu</text>
-<text x="399" y="258">Fri</text>
-<text x="479" y="258">Sat</text>
-<text x="559" y="258">Sun</text>
-<path d="M39 232h560" stroke="currentColor" opacity=".25"/>
-<text x="10" y="238">0</text>
-<path d="M39 157h560" stroke="currentColor" opacity=".25"/>
-<text x="10" y="163">50</text>
-<path d="M39 82h560" stroke="currentColor" stroke-dasharray="3 5"/>
-<text x="10" y="88">100</text>
-<g fill="none" stroke-linejoin="round">
-<polyline points="44,229 54,226 64,139 74,197.5 84,193 94,118 104,184 114,224.5 124,229 134,226 144,136 154,196 164,191.5 174,112 184,181 194,224.5 204,229 214,226 224,151 234,202 244,200.5 254,52 264,182.5 274,223 284,229 294,226 304,133 314,196 324,190 334,119.5 344,185.5 354,226 364,229 374,226 384,137.5 394,194.5 404,188.5 414,122.5 424,181 434,223 444,226 454,229 464,209.5 474,149.5 484,134.5 494,172 504,208 514,227.5 524,226 534,229 544,212.5 554,152.5 564,137.5 574,167.5 584,203.5 594,227.5" stroke="currentColor" stroke-width="3"/>
-<polyline points="44,229 54,226 64,136 74,196 84,191.5 94,112 104,181 114,224.5 124,229 134,226 144,136 154,196 164,191.5 174,112 184,181 194,224.5 204,229 214,226 224,136 234,196 244,191.5 254,112 264,181 274,224.5 284,229 294,226 304,136 314,196 324,191.5 334,112 344,181 354,224.5 364,229 374,226 384,136 394,196 404,191.5 414,112 424,181 434,224.5 444,226 454,229 464,209.5 474,149.5 484,134.5 494,172 504,208 514,227.5 524,226 534,229 544,209.5 554,149.5 564,134.5 574,172 584,208 594,227.5" stroke="var(--fit)" stroke-width="4" stroke-dasharray="8 5"/>
-<path d="M254 112l24 -24V24h12" stroke="var(--fit)" stroke-width="2"/>
-</g>
-<circle cx="254" cy="112" r="6" fill="var(--fit)"/>
-<text x="435" y="30" style="fill:var(--fit)">Wed<tspan> 3–6 pm</tspan> · 120 → 80</text>
+<svg xmlns="http://www.w3.org/2000/svg" class="bicycle-chart" role="img" data-days="2" data-start="21">
+<title>Wednesday 3&#8211;6 pm: 120 crossings recorded, 80 reconstructed</title>
+<line class="axis" x1="0" x2="0" y1="16%" y2="88%"/>
+<text class="weekday" x="7.14286%" y="88%" dy="1.5em">Mon</text>
+<text class="weekday" x="21.4286%" y="88%" dy="1.5em">Tue</text>
+<text class="weekday" x="35.7143%" y="88%" dy="1.5em">Wed</text>
+<text class="weekday" x="50%" y="88%" dy="1.5em">Thu</text>
+<text class="weekday" x="64.2857%" y="88%" dy="1.5em">Fri</text>
+<text class="weekday" x="78.5714%" y="88%" dy="1.5em">Sat</text>
+<text class="weekday" x="92.8571%" y="88%" dy="1.5em">Sun</text>
+<line class="axis" x1="0" x2="100%" y1="88%" y2="88%"/>
+<text class="tick" x="-7" y="88%" dy=".3em">0</text>
+<line class="grid" x1="0" x2="100%" y1="58%" y2="58%"/>
+<text class="tick" x="-7" y="58%" dy=".3em">50</text>
+<line class="threshold" x1="0" x2="100%" y1="28%" y2="28%"/>
+<text class="tick" x="-7" y="28%" dy=".3em">100</text>
+<text class="tick" x="-7" y="16%" dy=".3em">120</text>
+<svg y="16%" width="100%" height="72%" viewBox="0 0 56 120" preserveAspectRatio="none" overflow="visible">
+<g transform="translate(0 120) scale(1 -1)">
+<polyline class="observed" points="0.5,2 1.5,4 2.5,62 3.5,23 4.5,26 5.5,76 6.5,32 7.5,5 8.5,2 9.5,4 10.5,64 11.5,24 12.5,27 13.5,80 14.5,34 15.5,5 16.5,2 17.5,4 18.5,54 19.5,20 20.5,21 21.5,120 22.5,33 23.5,6 24.5,2 25.5,4 26.5,66 27.5,24 28.5,28 29.5,75 30.5,31 31.5,4 32.5,2 33.5,4 34.5,63 35.5,25 36.5,29 37.5,73 38.5,34 39.5,6 40.5,4 41.5,2 42.5,15 43.5,55 44.5,65 45.5,40 46.5,16 47.5,3 48.5,4 49.5,2 50.5,13 51.5,53 52.5,63 53.5,43 54.5,19 55.5,3"/>
+<polyline class="fitted" points="0.5,2 1.5,4 2.5,64 3.5,24 4.5,27 5.5,80 6.5,34 7.5,5 8.5,2 9.5,4 10.5,64 11.5,24 12.5,27 13.5,80 14.5,34 15.5,5 16.5,2 17.5,4 18.5,64 19.5,24 20.5,27 21.5,80 22.5,34 23.5,5 24.5,2 25.5,4 26.5,64 27.5,24 28.5,27 29.5,80 30.5,34 31.5,5 32.5,2 33.5,4 34.5,64 35.5,24 36.5,27 37.5,80 38.5,34 39.5,5 40.5,4 41.5,2 42.5,15 43.5,55 44.5,65 45.5,40 46.5,16 47.5,3 48.5,4 49.5,2 50.5,15 51.5,55 52.5,65 53.5,40 54.5,16 55.5,3"/>
+</g></svg>
+<line class="guide" x1="38.3929%" x2="38.3929%" y1="12%" y2="88%"/>
+<circle class="observed" cx="38.3929%" cy="16%" r="5"/>
+<circle class="fitted" cx="38.3929%" cy="40%" r="5"/>
+<text class="annotation" x="38.3929%" dx="9" y="8%">Wed<tspan> 3&#8211;6 pm</tspan> · 120 → 80</text>
 </svg>

@@ -1,103 +1,261 @@
-/* Adapted by OpenAI Codex from Gana 82d90d47eba1b3bdf49efa171ee1b1484bba06ec; original author Rahul Kakodkar. */
-/* Import the web font (Latin Modern from fonts.cdnfonts.com) */
-@import url("https://fonts.cdnfonts.com/css/latin-modern-roman");
-
-/* Base font stack */
-:root {
-  --main-font: "Latin Modern Roman", "Computer Modern", "Georgia", serif;
-  --mono-font: "JetBrains Mono", "Fira Code", "Segoe UI Emoji", monospace;
-  --text-color: #2b2b2b;
-  --accent-color: #0044aa;
-  --code-bg: #f8f9fa;
-  --heading-color: #222;
-  --title-color: #002e8a;
+/* Latin Modern Roman, distributed with the GUST license in fonts/. */
+@font-face {
+  font-family: "Latin Modern";
+  src: url("fonts/lmroman12-regular.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern";
+  src: url("fonts/lmroman12-bold.otf") format("opentype");
+  font-weight: bold;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern";
+  src: url("fonts/lmroman12-italic.otf") format("opentype");
+  font-style: italic;
+  font-display: swap;
 }
 
-/* Follow the theme switcher's resolved mode. */
+html[data-theme] {
+  --paper: #f3f7ff;
+  --ink: #111e37;
+  --heading: #122544;
+  --muted: #465166;
+  --rule: #c9ceda;
+  --surface: #e8edf6;
+  --link: #1649bd;
+  --blue: #1046ce;
+  --sage: #597d60;
+  --sage-text: #3d644b;
+  --pst-font-family-base: "Latin Modern", Georgia, serif;
+  --pst-font-family-heading: var(--pst-font-family-base);
+  --pst-color-background: var(--paper);
+  --pst-color-surface: var(--surface);
+  --pst-color-text-base: var(--ink);
+  --pst-color-text-muted: var(--muted);
+  --pst-color-primary: var(--link);
+  --pst-color-link: var(--link);
+  --pst-color-link-hover: var(--heading);
+  --pst-color-border: var(--rule);
+  --pst-color-inline-code: var(--sage-text);
+  --pst-header-height: 0px;
+  scroll-padding-top: 1rem;
+}
+
 html[data-theme="dark"] {
-  --text-color: #e8edf5;
-  --accent-color: #91baff;
-  --code-bg: var(--pst-color-surface);
-  --heading-color: #e8edf5;
-  --title-color: #b2ceff;
+  --paper: #091425;
+  --ink: #e5effe;
+  --heading: #bad7af;
+  --muted: #a7b2c1;
+  --rule: #354050;
+  --surface: #14212e;
+  --link: #b8eefa;
+  --blue: #61c2ff;
+  --sage: #cae5b5;
+  --sage-text: #c1dfb5;
 }
 
-/* Body text */
 body {
-  font-family: var(--main-font);
+  background: var(--paper);
+  color: var(--ink);
+  font: 19px/1.52 var(--pst-font-family-base);
+  padding: 0 clamp(12px, 4vw, 26px);
+}
+::selection { background: #b7d0ac; color: #132a20; }
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { color: var(--heading); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.masthead, #main-content, .site-footer {
+  max-width: 924px;
+  width: 100%;
+  margin: 0 auto;
+}
+.masthead { position: relative; text-align: center; padding-top: 10px; }
+.masthead .navbar-brand {
+  display: block;
+  width: 190px;
+  max-width: 76%;
+  padding: 0;
+  margin: 0 auto 12px;
+}
+.masthead.home .navbar-brand { width: 332px; margin-bottom: 0; }
+.masthead img.logo__image { width: 100%; height: auto; max-height: none; }
+.utilities {
+  position: absolute;
+  right: 0;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.utilities > a, .utilities .btn {
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+  text-decoration: none;
+  padding: 0;
+}
+@media (scripting: enabled) {
+  .utilities .search-button { display: grid !important; }
+}
+.utilities > a { font-size: 19px; }
+.utilities :is(a, button):hover { color: var(--link); }
+.utilities .dropdown-toggle::after { display: none; }
+.utilities .dropdown-menu { font-family: system-ui, sans-serif; }
+.badges { margin: 0 auto 17px; display: grid; gap: 5px; }
+.badge-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; }
+.badges a { font: 11px/19px system-ui, sans-serif; text-decoration: none; }
+html[data-theme] .masthead img { background: transparent; filter: none; }
+.badges img { height: 19px; width: auto; display: block; }
+.masthead p { font-size: 19.5px; line-height: 1.4; margin: 0 0 16px; text-wrap: balance; }
+.masthead nav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(16px, 4.9vw, 60px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.masthead nav a {
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 18.5px;
+  line-height: 1.35;
+}
+.masthead nav :is(a:hover, [aria-current]) {
+  text-decoration: underline 2px var(--sage);
+  text-underline-offset: 6px;
+}
+.narrow { display: none; }
+
+#main-content { display: block; padding: 0; }
+#main-content:not(.home) { max-width: 755px; }
+#main-content .bd-article { padding: 34px 0 0; overflow-wrap: anywhere; }
+#main-content.home .bd-article { padding-top: 29px; }
+.bd-article :is(h1, h2, h3, h4) {
+  color: var(--heading);
+  line-height: 1.17;
+  font-weight: 700;
+  letter-spacing: -.023em;
+  text-wrap: balance;
+}
+.bd-article h1 { font-size: clamp(30px, 4vw, 40px); margin: 0 0 18px; }
+.bd-article h2 { font-size: 28px; margin: 1.3em 0 .42em; }
+.bd-article p { margin-block: .8em; }
+.bd-article .headerlink { position: absolute; }
+.bd-article :is(h1,h2,h3) { position: relative; }
+.bd-article .up, .bd-article .next {
+  display: block;
   font-size: 17px;
-  line-height: 1.7;
-  color: var(--text-color);
-}
-
-
-/* -------------------------------
-   Headings (bold Computer Modern)
--------------------------------- */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--main-font);
-  font-weight: 1200;           /* Makes headings bold */
-  color: var(--heading-color);
-  /* margin-top: 1em; */
-  /* line-height: 1.2; */
-  letter-spacing: -0.01em;
-}
-
-/* Optional: slightly different colors by level */
-h1 { color: var(--title-color); }
-h2 { color: var(--accent-color); }
-h3, h4, h5, h6 { color: var(--heading-color); }
-
-/* Links */
-a {
-  color: var(--accent-color);
   text-decoration: none;
 }
-
-a:hover {
-  text-decoration: underline;
+.bd-article .up { margin-bottom: 18px; }
+.bd-article .next { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 32px; }
+.topic-list dt { border-top: 1px solid var(--rule); padding-top: 17px; font-size: 22px; }
+.topic-list dt a { text-decoration: none; }
+.bd-article .topic-list dd { margin: 3px 0 17px; color: var(--muted); font-size: 18px; }
+.topic-list dd p { margin: 0; }
+.bd-article :is(.sig, .sig *) { white-space: normal; overflow-wrap: anywhere; }
+.bd-article code {
+  color: var(--sage-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: .83em;
+  font-weight: normal;
 }
-
-/* Code and monospace text */
-code, pre {
-  font-family: var(--mono-font);
-  background: var(--code-bg);
-  border-radius: 6px;
+html[data-theme] .bd-article .highlight,
+html[data-theme] .bd-article .highlight pre {
+  color: var(--ink);
+  background: var(--surface);
+  border: none;
 }
-
-
-/* Adjust sidebar width */
-:root {
-  --sb-width: 320px;  /* or whatever width you like */
+html[data-theme] .bd-article .highlight pre {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 17px 19px;
+  border-radius: 4px;
 }
+html[data-theme] .bd-article .highlight :is(.kn,.k,.gp,.kc) { color: var(--link); }
+html[data-theme] .bd-article .highlight :is(.mi,.nf,.nb,.mf,.ow) { color: var(--blue); }
+html[data-theme] .bd-article .highlight :is(.c1,.go) { color: var(--muted); }
+html[data-theme] .bd-article .highlight :is(.s1,.s2,.sd) { color: var(--sage-text); }
 
-/* Hide line breaks in Markdown cells */
-br {
-    display: none;
+.site-footer {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: 50px;
+  padding: 20px 0 32px;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
 }
-
-/* OpenAI Codex: show the matching README logo when included in Sphinx. */
-html[data-theme="light"] img[src$="#gh-dark-mode-only"],
-html[data-theme="dark"] img[src$="#gh-light-mode-only"] {
-  display: none;
+.site-footer a { text-decoration: none; }
+.site-footer > a:nth-child(2) { color: var(--muted); }
+.site-footer a:hover, .topic-list dt a:hover { text-decoration: underline; }
+.site-footer button { color: var(--link); padding: 0; background: none; border: none; }
+.site-footer .primary-toggle, #pst-primary-sidebar { margin-left: auto; }
+.site-footer .primary-toggle, #pst-primary-sidebar form { display: none; }
+#pst-primary-sidebar .family-nav { margin: 0; font-size: inherit; }
+#pst-primary-sidebar .family-nav ul { display: flex; gap: 1em; }
+#pst-primary-sidebar .family-nav :is(p, .family-purpose, li:has(.family-current)) { display: none; }
+#pst-primary-sidebar-modal {
+  margin: auto;
+  inset: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0 22px;
+  width: min(90vw, 360px);
+  height: fit-content;
 }
+#pst-primary-sidebar-modal form { float: right; font-size: 25px; margin-top: 8px; }
 
-/* OpenAI Codex: preserve transparent branding and badge colors in both modes.
-   PyData's default dark-mode image treatment adds white and dims images. */
-html[data-theme] .bd-content img[src*="vaelchi-logo-"],
-html[data-theme] .bd-content img[src*="img.shields.io/"],
-html[data-theme] .bd-content img[src*="/badge.svg"] {
-  background-color: transparent;
-  filter: none;
+@media (max-width: 991px) {
+  .site-footer .primary-toggle { display: block; }
+  @media (scripting: enabled) { #pst-primary-sidebar { display: none; } }
 }
-
-/* Wrap signatures and long revision IDs in narrow API entries. */
-.bd-article dl.py,
-.bd-article .sig {
-  overflow-wrap: anywhere;
+@media (max-width: 730px) {
+  body { font-size: 18px; }
+  .utilities { top: 11px; gap: 0; }
+  .masthead.home .navbar-brand { width: 270px; }
+  .masthead p { font-size: 18px; }
+  .masthead nav { gap: 0; justify-content: space-between; }
+  .masthead nav a { font-size: 17px; }
 }
-
-.bd-article .sig,
-.bd-article .sig * {
-  white-space: normal;
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .masthead { padding-top: 26px; }
+  .masthead.home .navbar-brand { width: 240px; }
+  .masthead:not(.home) .navbar-brand { width: 175px; }
+  .utilities { top: 3px; right: -6px; }
+  .utilities > a, .utilities .btn { width: 33px; }
+  .badges {
+    grid-template-columns: repeat(3, max-content);
+    justify-content: center;
+    align-items: center;
+    gap: 3px 4px;
+    margin-bottom: 14px;
+  }
+  .badge-row { display: contents; }
+  .badges a { justify-self: center; }
+  .badges img { height: clamp(13px, 4.1vw, 17px); }
+  .masthead p { font-size: 17px; line-height: 1.35; margin-bottom: 12px; }
+  .masthead nav { padding-bottom: 10px; }
+  .masthead nav a { font-size: clamp(14px, 4.1vw, 17px); line-height: 1.7; }
+  .narrow { display: inline; }
+  .wide { display: none; }
+  #main-content .bd-article { padding-top: 23px; }
+  #main-content.home .bd-article { padding-top: 19px; }
+  .bd-article h2 { font-size: 24px; }
+  .bd-article .headerlink { display: none; }
+  html[data-theme] .bd-article .highlight pre { font-size: 13px; padding: 12px; }
+  .site-footer { font-size: 14px; gap: 12px; flex-wrap: wrap; }
+}
+@media print {
+  .masthead, .site-footer, .up, .next { display: none; }
 }

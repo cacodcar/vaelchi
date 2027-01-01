@@ -147,14 +147,10 @@ alongside it. You can check the mapping after a JSON round trip.
    print(np.array_equal(rebuilt, three.reconstruct()))  # True
    print(rebuilt.reshape(-1, profiles.shape[-1]).shape)  # (56, 1)
 
-If you previously used :func:`~vaelchi.ahc`, its reconstruction
-already combines days and intervals. See :doc:`../../migration` for the
-axis changes and :doc:`../../examples/representative_days` for a legacy
-two-feature export.
-
 Try your own week
 -----------------
 
+Use at least three distinct days for the three-group fit.
 Replace ``counts`` in the download with 56 consecutive three-hour counts
 starting Monday at midnight. Run it again and compare
 ``sum(counts)``, ``max(counts)`` and ``sum(x > 100 for x in counts)`` with

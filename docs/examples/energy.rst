@@ -46,18 +46,3 @@ MW before the same conversion. Each source day happens to match its
 partner exactly. For varied days, :doc:`check the energy error
 <../tutorials/evaluation>` before using the reduced set. A single
 representative per year can hide a seasonal peak.
-
-From six days to three years
------------------------------
-
-The two original notebooks use the retained :func:`~vaelchi.ahc` function.
-Their saved results use its flattened reconstruction. See
-:doc:`../migration` when adapting these examples.
-
-#. Start with :doc:`representative_days` to follow six days of demand and
-   temperature through the exported labels and profiles.
-#. Continue with :doc:`multiyear_representative_days` for aligned hourly
-   demand and solar availability. Each of three years contributes 20
-   representative days with weights summing to 365. This notebook uses
-   Matplotlib for plots. For leap years, derive the group IDs from the
-   dates and check each year's own day count.

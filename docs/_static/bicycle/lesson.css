@@ -1,66 +1,185 @@
-.bicycle-state, .bicycle-key { --fit: #af4214; }
-html[data-theme=dark] :is(.bicycle-state, .bicycle-key) { --fit: #ffab75; }
-.bicycle-key, .bicycle-choice {
+.home .bd-article h1 {
+  font-size: clamp(30px, 3.6vw, 36px);
+  margin: 0 0 10px;
+}
+.home .bd-article h1 + p { line-height: 1.44; margin: 0 0 9px; }
+.bicycle-key, .bicycle-choice, .bicycle-key span {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
 }
-.bicycle-key {
-  gap: .65rem 1rem;
-  font: 500 .9rem/1.4 system-ui, sans-serif;
-}
-.bicycle-choice { margin-right: auto; }
-.bicycle-choice button {
-  border: 1px solid var(--accent-color);
-  background: transparent;
-  color: var(--accent-color);
-  padding: .45rem .9rem;
-  min-height: 44px;
-}
-.bicycle-choice button:first-child { border-radius: .45rem 0 0 .45rem; }
-.bicycle-choice button:last-child { border-radius: 0 .45rem .45rem 0; }
-.bicycle-choice button[aria-pressed=true] {
-  color: var(--pst-color-background);
-  background: var(--accent-color);
-}
-.bicycle-choice button:focus-visible {
-  outline: 3px solid var(--fit);
-  outline-offset: 3px;
-}
+.bicycle-key { gap: 24px; color: var(--blue); font-size: 17px; flex-wrap: wrap; }
+.bicycle-key span:nth-child(2) { color: var(--sage-text); }
 .bicycle-key span::before {
   content: "";
-  display: inline-block;
-  width: 1.6rem;
-  margin-right: .4rem;
-  vertical-align: middle;
-  border-top: 3px solid;
+  width: 31px;
+  margin-right: 8px;
+  border-top: 2px solid var(--blue);
 }
-.bicycle-key span:last-child::before { border-top: 3px dashed var(--fit); }
+.bicycle-key span:nth-child(2)::before { border-top: 2px dashed var(--sage); }
+.bicycle-choice { margin-left: auto; gap: 22px; }
+.bicycle-choice button {
+  border: none;
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: bold;
+}
+.bicycle-choice button:hover { color: var(--link); }
+.bicycle-choice button[aria-pressed=true] {
+  color: var(--sage-text);
+  text-decoration: underline var(--sage) 2px;
+  text-underline-offset: 7px;
+}
+.bicycle-state .axis-title {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.bicycle-state .bicycle-plot {
+  margin: 0 16px 0 39px;
+  width: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
 .bicycle-chart {
+  display: block;
   width: 100%;
-  aspect-ratio: 624 / 270;
-  font: 17px system-ui, sans-serif;
-  fill: currentColor;
+  height: clamp(220px, 27vw, 266px);
+  overflow: visible;
+  fill: var(--ink);
+  font-size: 16px;
   text-anchor: middle;
-  margin: .65rem 0;
 }
-.bicycle-results { width: 100%; font-variant-numeric: tabular-nums; }
-.bicycle-results :is(td, th):nth-child(n+2) { text-align: right; }
+.bicycle-chart line { stroke: var(--muted); stroke-width: .8; }
+.bicycle-chart .grid { stroke: var(--rule); opacity: .6; }
+.bicycle-chart .tick { text-anchor: end; fill: var(--muted); font-size: .92em; }
+.bicycle-chart .threshold, .bicycle-chart .guide { stroke-dasharray: 2 4; }
+.bicycle-chart:not(.inspecting) .guide { display: none; }
+.bicycle-chart .observed { color: var(--blue); }
+.bicycle-chart .fitted { color: var(--sage); }
+.bicycle-chart polyline {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.bicycle-chart polyline.fitted { stroke-dasharray: 7 5; }
+.bicycle-chart circle { fill: currentColor; stroke: var(--paper); stroke-width: 1.4; }
+.bicycle-chart :is(.annotation,.marked) { fill: var(--heading); font-weight: bold; }
+.bicycle-chart:not(.inspecting) .annotation { text-anchor: start; font-size: 1.06em; }
+
+.bicycle-state > p:not(.axis-title) {
+  text-align: center;
+  text-wrap: balance;
+  font-size: 18.5px;
+  margin: 10px 0 0;
+}
+.bicycle-state > p.bicycle-sources { font-size: 15px; margin-top: 5px; color: var(--muted); }
+.bicycle-state .pst-scrollable-table-container { margin: 8px 0 0; }
+.bicycle-results { font-variant-numeric: tabular-nums; }
 @media screen {
   .bicycle-state.inactive, .bicycle-key:has(button) ~ .bicycle-state h2 { display: none; }
+  .bicycle-state.interactive .bicycle-results {
+    display: block;
+    width: 100%;
+    margin: 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  .bicycle-state.interactive .bicycle-results :is(thead, td:nth-child(2)) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+  }
+  .bicycle-state.interactive .bicycle-results tbody {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5%;
+  }
+  .bicycle-state.interactive .bicycle-results tr {
+    display: flex;
+    align-items: baseline;
+    background: transparent;
+    gap: .55em;
+    border: none;
+  }
+  .bicycle-state.interactive .bicycle-results td {
+    background: none;
+    padding: 0;
+    border: none;
+    color: var(--muted);
+  }
+  .bicycle-state.interactive .bicycle-results td:last-child {
+    font-size: 21px;
+    font-weight: bold;
+    color: var(--heading);
+  }
+  .bicycle-results td p { margin: 0; }
 }
-@media (max-width: 540px) {
-  .bicycle-choice { width: 100%; }
-  .bicycle-chart { font-size: 26px; }
-  .bicycle-chart tspan { display: none; }
-  .bicycle-sources { font-size: .92rem; text-wrap: balance; }
-  .bicycle-results { font-size: .87rem; }
+.lesson-links h2 { display: none; }
+.lesson-links p {
+  display: flex;
+  justify-content: center;
+  gap: 27px;
+  font-size: 17px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.lesson-links a:first-child { text-decoration: none; font-weight: bold; }
+.lesson-links a:first-child::after { content: " →"; }
+.home #installation h2 { margin-top: 26px; }
+@media (max-width: 620px) {
+  .home .bd-article h1 { font-size: clamp(25px, 7vw, 29px); }
+  .home .bd-article h1 .question { white-space: nowrap; }
+  .home .bd-article h1 + p { margin-bottom: 5px; }
+  .bicycle-key { font-size: 15px; gap: 12px; }
+  .bicycle-key span::before { width: 19px; margin-right: 5px; }
+  .bicycle-choice { gap: 15px; }
+  .bicycle-choice button { font-size: 16px; }
+  .bicycle-state .axis-title { font-size: 13px; margin: 0; }
+  .bicycle-state .bicycle-plot { margin: 0 6px 0 27px; }
+  .bicycle-chart { height: 210px; font-size: 13px; }
+  .bicycle-chart .annotation tspan { display: none; }
+  .bicycle-chart polyline { stroke-width: 1.65; }
+  .bicycle-chart polyline.fitted { stroke-dasharray: 4 4; }
+  .bicycle-state.interactive .bicycle-results tbody {
+    gap: 0;
+    justify-content: space-around;
+  }
+  .bicycle-state.interactive .bicycle-results tr {
+    font-size: 14px;
+    gap: 0;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bicycle-state > p:not(.axis-title) { text-align: left; font-size: 17px; text-wrap: pretty; }
+  .bicycle-state > p.bicycle-sources { font-size: 14px; }
+  .bicycle-state.interactive .bicycle-results td:first-child p { white-space: nowrap; }
+  .lesson-links p { flex-direction: column; gap: 6px; font-size: 16px; padding-bottom: 19px; }
+}
+@media (max-width: 385px) {
+  .bicycle-key { gap: 8px; font-size: 13px; }
+  .bicycle-key span::before { width: 16px; }
+  .bicycle-choice { gap: 9px; }
+  .bicycle-choice button { font-size: 14px; }
+  .bicycle-state > p.bicycle-sources { font-size: 12.5px; }
+  .bicycle-chart.inspecting .annotation { font-size: 12px; }
 }
 @media print {
   .bicycle-choice { display: none; }
   .bicycle-state { break-inside: avoid; }
 }
-
 /* A bookmarked section displays its new link even with scripting disabled. */
 .former-section:not(:target) { display: none; }
 

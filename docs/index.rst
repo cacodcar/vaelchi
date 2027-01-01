@@ -1,16 +1,12 @@
-:html_theme.sidebar_secondary.remove:
+.. role:: question
 
 .. _time-series-analysis-with-vaelchi:
 .. _vaelchi:
 
-Can two days stand in for a week?
-=================================
+Can two days :question:`stand in for a week?`
+=============================================
 
-Vaelchi groups similar periods in a time series and lets you reconstruct the
-original sequence from representative profiles.
-
-A bridge counter records bicycle crossings every three hours. If we keep two
-days to represent the week, will we still spot every interval above 100 crossings?
+A bridge needs a second attendant when more than 100 cyclists cross in three hours.
 
 .. raw:: html
 
@@ -22,20 +18,39 @@ days to represent the week, will we still spot every interval above 100 crossing
 
 .. include:: _includes/bicycle-3.inc
 
-.. _quick-start:
+.. rst-class:: lesson-links
 
-Try it yourself
----------------
+Explore the example
+-------------------
 
-:doc:`Run the example <tutorials/getting_started/clustering>` ·
+:doc:`Run the example <tutorials/getting_started/clustering>`
 :ref:`How were the days chosen? <chosen-days>`
 
-.. Old README fragment URLs still work, including without JavaScript.
+Installation
+------------
 
-.. container:: former-section
-   :name: installation
+.. code-block:: shell
 
-   :doc:`Install Vaelchi <tutorials/getting_started/installation>`
+   python -m pip install vaelchi
+
+Quick start
+-----------
+
+Save :download:`bicycle_week.py <../examples/bicycle_week.py>` in your working
+directory. The counter gives us eight readings per day.
+
+.. code-block:: python
+   :class: quick-example
+
+   from vaelchi import Data
+   from bicycle_week import counts
+
+   days = Data(counts).reshape(8)
+   fit = days.kmeans(2)
+   week = fit.reconstruct()
+   print(week.sum(), week.max())  # 1600.0 80.0
+
+.. Old bookmarks still lead to the corresponding pages without JavaScript.
 
 .. container:: former-section
    :name: features
@@ -45,7 +60,7 @@ Try it yourself
 .. container:: former-section
    :name: clustering-in-0-4-0
 
-   :doc:`Clustering in 0.4.0 <migration>`
+   :doc:`Clustering methods <methods>`
 
 .. container:: former-section
    :name: license-and-authorship
@@ -63,80 +78,10 @@ Try it yourself
    :ref:`Indices and tables <reference-indices>`
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Start here
    :hidden:
 
    tutorials/getting_started/index
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Working with data
-   :hidden:
-
-   tutorials/preparation
-   tutorials/filling_missing_values
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Clustering
-   :hidden:
-
-   tutorials/grouping
-   tutorials/kmeans_and_dtw
-   tutorials/alignment
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Representation
-   :hidden:
-
-   tutorials/representation
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Evaluation
-   :hidden:
-
-   tutorials/evaluation
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Applications
-   :hidden:
-
-   examples/transport
-   examples/energy
-   examples/manufacturing
-   examples/weather
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Legacy examples
-   :hidden:
-
-   Six days · Notebook <examples/representative_days>
-   Multiple years · Notebook <examples/multiyear_representative_days>
-   Six days · Script <examples/script>
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Reference
-   :hidden:
-
+   methods
+   examples
    api
-   migration
-   CLUSTERING
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Project
-   :hidden:
-
-   contributing
-   changelog
    license
-   QUALITY_GATES
-   QUALITY
-   validation/ahc/README
-   RELEASING

@@ -3,10 +3,14 @@
 3 days
 ------
 
-.. raw:: html
-   :file: ../_static/bicycle/3.svg
+.. rst-class:: axis-title
 
-Wednesday represents itself. The rush returns, but the week loses 20 crossings.
+Crossings per three hours
+
+.. container:: bicycle-plot
+
+   .. raw:: html
+      :file: ../_static/bicycle/3.svg
 
 .. list-table::
    :header-rows: 1
@@ -15,15 +19,17 @@ Wednesday represents itself. The rush returns, but the week loses 20 crossings.
    * - Crossings
      - Original
      - 3 days
-   * - Week
+   * - Weekly crossings
      - 1,600
      - 1,580
    * - Peak
      - 120
      - 120
-   * - Bins > 100
+   * - Intervals above 100
      - 1
      - 1
+
+Wednesday represents itself. The rush returns, but the week loses 20 crossings.
 
 .. rst-class:: bicycle-sources
 

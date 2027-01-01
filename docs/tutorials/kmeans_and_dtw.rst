@@ -24,7 +24,7 @@ time steps. K-means groups similar days even when they are far apart.
 
 Use one group identifier per day to fit years independently. Each group
 receives the same number of clusters. Standardize explicitly if the features
-need rescaling. See :doc:`../migration`.
+need rescaling.
 
 Aligning sequences with DTW
 ----------------------------

@@ -14,46 +14,70 @@ AFTERNOON = 5
 STEPS = ORIGINAL.shape[1]
 
 
-def chart(week):
-    """Plot bin centres on fixed axes and mark Wednesday from 3 to 6 pm."""
+def chart(fit):
+    """Keep raw counts in the plot so inspection and drawing use the same points."""
+    week = fit.reconstruct()
+    index = WEDNESDAY * STEPS + AFTERNOON
+    recorded = ORIGINAL.flat[index]
+    fitted = week.flat[index]
+    x = 100 * (index + 0.5) / week.size
+    peak = ORIGINAL.max()
 
-    def trace(values):
-        return " ".join(
-            f"{44 + 10 * i},{232 - 1.5 * v:g}" for i, v in enumerate(values.flat)
+    def y(value):
+        # The plot runs from 16% to 88% of the canvas, leaving room for labels.
+        return 88 - 72 * value / peak
+
+    def trace(values, label):
+        points = " ".join(
+            f"{i + 0.5},{v:g}" for i, v in enumerate(values.flat)
         )
+        return f'<polyline class="{label}" points="{points}"/>'
 
-    recorded = ORIGINAL[WEDNESDAY, AFTERNOON, 0]
-    fitted = week[WEDNESDAY, AFTERNOON, 0]
-    x = 44 + 10 * (WEDNESDAY * STEPS + AFTERNOON)
-    y = 232 - 1.5 * fitted
-    change = f"{recorded:g} → {fitted:g}"
+    change = (
+        f"{recorded:g} → {fitted:g}"
+        if fitted != recorded
+        else f"{fitted:g} retained"
+    )
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 0 624 270" '
-        'class="bicycle-chart" role="img">',
-        f'<title>Wednesday 3–6 pm: {recorded:g} crossings recorded, '
-        f'{fitted:g} reconstructed</title>',
-        '<rect x="199" y="35" width="80" height="197" fill="currentColor" opacity=".06"/>',
+        '<svg xmlns="http://www.w3.org/2000/svg" class="bicycle-chart" role="img" '
+        f'data-days="{len(fit.weights)}" data-start="{index}">',
+        f"<title>Wednesday 3&#8211;6 pm: {recorded:g} crossings recorded, "
+        f"{fitted:g} reconstructed</title>",
+        '<line class="axis" x1="0" x2="0" y1="16%" y2="88%"/>',
     ]
     for i, day in enumerate(bike.names):
-        parts.append(f'<text x="{79 + 80 * i}" y="258">{day}</text>')
-    for value in (0, 50, 100):
-        row = 232 - 1.5 * value
-        style = 'stroke-dasharray="3 5"' if value == 100 else 'opacity=".25"'
-        parts.extend([
-            f'<path d="M39 {row:g}h560" stroke="currentColor" {style}/>',
-            f'<text x="10" y="{row + 6:g}">{value}</text>',
-        ])
-    parts.extend([
-        '<g fill="none" stroke-linejoin="round">',
-        f'<polyline points="{trace(ORIGINAL)}" stroke="currentColor" stroke-width="3"/>',
-        f'<polyline points="{trace(week)}" stroke="var(--fit)" stroke-width="4" stroke-dasharray="8 5"/>',
-        f'<path d="M{x} {y:g}l24 -24V24h12" stroke="var(--fit)" stroke-width="2"/>',
-        '</g>',
-        f'<circle cx="{x}" cy="{y:g}" r="6" fill="var(--fit)"/>',
-        '<text x="435" y="30" style="fill:var(--fit)">'
-        f'Wed<tspan> 3–6 pm</tspan> · {change}</text>',
-        '</svg>',
-    ])
+        center = 100 * (i + 0.5) / len(bike.names)
+        parts.append(
+            f'<text class="weekday" x="{center:g}%" y="88%" dy="1.5em">{day}</text>'
+        )
+    for value in (0, 50, 100, peak):
+        row = y(value)
+        if value != peak:
+            style = {0: "axis", 50: "grid", 100: "threshold"}[value]
+            parts.append(
+                f'<line class="{style}" x1="0" x2="100%" y1="{row:g}%" y2="{row:g}%"/>'
+            )
+        parts.append(
+            f'<text class="tick" x="-7" y="{row:g}%" dy=".3em">{value:g}</text>'
+        )
+
+    # Scale only the data. Text, markers and strokes stay crisp at every width.
+    parts.extend(
+        [
+            f'<svg y="16%" width="100%" height="72%" viewBox="0 0 {week.size} {peak:g}" '
+            'preserveAspectRatio="none" overflow="visible">',
+            f'<g transform="translate(0 {peak:g}) scale(1 -1)">',
+            trace(ORIGINAL, "observed"),
+            trace(week, "fitted"),
+            "</g></svg>",
+            f'<line class="guide" x1="{x:g}%" x2="{x:g}%" y1="12%" y2="88%"/>',
+            f'<circle class="observed" cx="{x:g}%" cy="{y(recorded):g}%" r="5"/>',
+            f'<circle class="fitted" cx="{x:g}%" cy="{y(fitted):g}%" r="{3 if fitted == recorded else 5}"/>',
+            f'<text class="annotation" x="{x:g}%" dx="9" y="8%">Wed'
+            f"<tspan> 3&#8211;6 pm</tspan> · {change}</text>",
+            "</svg>",
+        ]
+    )
     return "\n".join(parts) + "\n"
 
 
@@ -65,10 +89,10 @@ def section(fit):
     original, high, count = bike.summary(ORIGINAL)
     total, peak, above = bike.summary(fit.reconstruct())
     n = len(fit.weights)
-    if n == 2:
+    if fit is bike.two:
         interpretation = (
-            "Tuesday stands in for Wednesday. The total matches, "
-            "but the only rush above 100 disappears."
+            "Five Tuesdays and two Saturdays give the correct total "
+            "but miss Wednesday's rush."
         )
     else:
         interpretation = (
@@ -80,10 +104,14 @@ def section(fit):
 {n} days
 ------
 
-.. raw:: html
-   :file: ../_static/bicycle/{n}.svg
+.. rst-class:: axis-title
 
-{interpretation}
+Crossings per three hours
+
+.. container:: bicycle-plot
+
+   .. raw:: html
+      :file: ../_static/bicycle/{n}.svg
 
 .. list-table::
    :header-rows: 1
@@ -92,15 +120,17 @@ def section(fit):
    * - Crossings
      - Original
      - {n} days
-   * - Week
+   * - Weekly crossings
      - {original:,.0f}
      - {total:,.0f}
    * - Peak
      - {high:g}
      - {peak:g}
-   * - Bins > 100
+   * - Intervals above 100
      - {count}
      - {above}
+
+{interpretation}
 
 .. rst-class:: bicycle-sources
 
@@ -143,12 +173,14 @@ def main():
     outputs = {DOCS / "_includes/bicycle-comparison.inc": comparison()}
     for fit in (bike.two, bike.three):
         n = len(fit.weights)
-        outputs[DOCS / f"_static/bicycle/{n}.svg"] = chart(fit.reconstruct())
+        outputs[DOCS / f"_static/bicycle/{n}.svg"] = chart(fit)
         outputs[DOCS / f"_includes/bicycle-{n}.inc"] = section(fit)
     for path, content in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding="utf8") != content:
-                sys.exit(f"Stale {path}. Run python docs/_tools/render_bicycle.py")
+                sys.exit(
+                    f"Stale {path}. Run python docs/_tools/render_bicycle.py"
+                )
         else:
             path.write_text(content, encoding="utf8")
 

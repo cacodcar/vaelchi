@@ -3,10 +3,14 @@
 2 days
 ------
 
-.. raw:: html
-   :file: ../_static/bicycle/2.svg
+.. rst-class:: axis-title
 
-Tuesday stands in for Wednesday. The total matches, but the only rush above 100 disappears.
+Crossings per three hours
+
+.. container:: bicycle-plot
+
+   .. raw:: html
+      :file: ../_static/bicycle/2.svg
 
 .. list-table::
    :header-rows: 1
@@ -15,15 +19,17 @@ Tuesday stands in for Wednesday. The total matches, but the only rush above 100 
    * - Crossings
      - Original
      - 2 days
-   * - Week
+   * - Weekly crossings
      - 1,600
      - 1,600
    * - Peak
      - 120
      - 80
-   * - Bins > 100
+   * - Intervals above 100
      - 1
      - 0
+
+Five Tuesdays and two Saturdays give the correct total but miss Wednesday's rush.
 
 .. rst-class:: bicycle-sources
 

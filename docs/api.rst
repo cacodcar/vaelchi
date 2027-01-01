@@ -1,9 +1,7 @@
 API reference
 =============
 
-Use :class:`vaelchi.Data` for 0.4.0. For an existing script, see
-:doc:`migration`. The :doc:`CLUSTERING` notes cover objectives, ties,
-weighting and numerical limits.
+Start with :class:`vaelchi.Data` to group observations and compare representative periods.
 
 **Prepare periods**
    :func:`~vaelchi.fill_missing_values`, :class:`~vaelchi.Data`,
@@ -27,10 +25,6 @@ weighting and numerical limits.
 **Read results**
    :class:`~vaelchi.ClusterResult`, :meth:`~vaelchi.ClusterResult.reconstruct`,
    :meth:`~vaelchi.ClusterResult.to_dict`
-
-**Legacy interfaces**
-   :func:`vaelchi.ahc`, :func:`vaelchi.kmeans`, :class:`~vaelchi.AHCResult`,
-   :class:`~vaelchi.DTWResult`
 
 **Optional observations**
    :func:`~vaelchi.fetch_nsrdb_data`
@@ -111,34 +105,6 @@ Clustering results
 .. autoclass:: ClusterResult
    :members:
 
-Legacy functions
-----------------
-
-The retained functions use the earlier interface. The historical
-object-returning DTW call is ``vaelchi.algorithms.dtw.dtw``.
-
-.. autofunction:: ahc
-
-.. autofunction:: kmeans
-
-.. autoclass:: AHCResult
-
-.. autoclass:: DTWResult
-   :members:
-
-Compatibility helpers
----------------------
-
-These helpers retain their historical behavior. In particular,
-``find_euclidean_distance`` returns a **squared** distance.
-``remove_outliers`` was moved from Energia and retains sequential in-place
-replacement. Its documented boundary and window limitations also remain.
-
-.. automodule:: vaelchi.functions.legacy
-   :members:
-
-.. currentmodule:: vaelchi
-
 NSRDB observations
 ------------------
 
@@ -154,5 +120,4 @@ Indices and tables
 ------------------
 
 * :ref:`genindex`
-* :ref:`modindex`
 * :ref:`search`

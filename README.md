@@ -77,11 +77,11 @@ to trace the labels and try your own counts.
 ## Clustering in 0.4.0
 
 Methods use the supplied scale. Use `standardize(inplace=False)` to fit
-on a scaled copy. The [migration guide](https://vaelchi.readthedocs.io/en/latest/migration.html)
-covers legacy functions, reconstruction axes and scalar DTW.
+on a scaled copy. The [preparation guide](https://vaelchi.readthedocs.io/en/latest/tutorials/preparation.html)
+explains how to align features before fitting.
 
 See the [API reference](https://vaelchi.readthedocs.io/en/latest/api.html),
-[contributor guide](https://vaelchi.readthedocs.io/en/latest/contributing.html)
+[contributor guide](https://github.com/cacodcar/vaelchi/blob/main/docs/contributing.rst)
 and [source repository](https://github.com/cacodcar/vaelchi).
 Report problems through [GitHub Issues](https://github.com/cacodcar/vaelchi/issues).
 
