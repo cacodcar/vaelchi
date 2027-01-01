@@ -43,11 +43,14 @@
     {% block docs_body %}
       {% include "searchbox.html" %}
       <article class="bd-article">
+        {% if sourcename and sourcename.endswith('.ipynb') %}
+          <a class="notebook-download" href="{{ pathto('_sources/' ~ sourcename, 1) }}" download>Download .ipynb ↓</a>
+        {% endif %}
         {% if parents and parents[-1].link %}
           <a class="up" href="{{ parents[-1].link|e }}">← {{ parents[-1].title }}</a>
         {% endif %}
         {% block body %}{% endblock %}
-        {% if not home and next and next.link != pathto('license') %}
+        {% if not home and pagename != "examples" and next and next.link != pathto('license') %}
           <a class="next" href="{{ next.link|e }}">{{ next.title }} →</a>
         {% endif %}
       </article>

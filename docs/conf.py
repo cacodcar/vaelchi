@@ -37,6 +37,11 @@ exclude_patterns = [
     "examples/representative_days.ipynb",
     "examples/multiyear_representative_days.ipynb",
     "examples/script.rst",
+    # The original console examples remain executable as doctests in CI.
+    "examples/transport.rst",
+    "examples/energy.rst",
+    "examples/manufacturing.rst",
+    "examples/weather.rst",
     "migration.rst",
     "CLUSTERING.md",
     "QUALITY.md",
