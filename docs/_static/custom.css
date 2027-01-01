@@ -215,6 +215,13 @@ html[data-theme] .bd-article .highlight :is(.s1,.s2,.sd) { color: var(--sage-tex
 }
 #pst-primary-sidebar-modal form { float: right; font-size: 25px; margin-top: 8px; }
 
+/* Keep the controls clear of the Read the Docs review bar and version menu. */
+@media screen {
+  html[data-theme]:has(readthedocs-filetreediff) { scroll-padding-top: 3rem; }
+  body:has(readthedocs-filetreediff) .masthead { margin-top: 2.5rem; }
+  body:has(readthedocs-flyout) .site-footer { padding-bottom: 7rem; }
+}
+
 @media (max-width: 991px) {
   .site-footer .primary-toggle { display: block; }
   @media (scripting: enabled) { #pst-primary-sidebar { display: none; } }
