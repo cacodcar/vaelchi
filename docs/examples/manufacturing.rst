@@ -16,8 +16,9 @@ each lose one hour. Can a planner use one shift to schedule maintenance?
    >>> reduced.sum(axis=1).tolist()
    [24.0, 24.0]
 
-Both shifts are equally close to the mean. The first supplies the
-observed profile. Count the idle hours, then compare their positions
+With :meth:`~vaelchi.Data.kmeans`, both shifts are equally close to the
+mean. The first supplies the observed profile. Count the idle hours,
+then compare their positions
 using zero-based shift and hour indices.
 
 .. code-block:: pycon
@@ -30,7 +31,7 @@ using zero-based shift and hour indices.
    2
 
 The second shift now shows a false stop in hour two and misses the
-actual stop in hour three. Averaging the shifts can erase both stops.
+actual stop in hour three. Using :func:`~vaelchi.centroid` can erase both stops.
 
 .. code-block:: pycon
 

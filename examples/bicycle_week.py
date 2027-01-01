@@ -20,13 +20,6 @@ means = days.represent(three.labels, representative=centroid)
 two_means = days.represent(two.labels, representative=centroid)
 
 names = "Mon Tue Wed Thu Fri Sat Sun".split()
-fits = {
-    "K-means (2 observed)": two,
-    "K-means (3 observed)": three,
-    "Adjacent Ward (3 observed)": adjacent,
-    "K-means (3 means)": means,
-    "K-means (2 means)": two_means,
-}
 
 
 def sources(fit):
@@ -38,10 +31,21 @@ def sources(fit):
 
 def summary(week):
     """Return the total, peak and count of intervals above 100."""
-    return week.sum(), week.max(), (week > 100).sum()
+    return float(week.sum()), float(week.max()), int((week > 100).sum())
+
+
+fits = {
+    "K-means (2 observed)": two,
+    "K-means (3 observed)": three,
+    "Adjacent Ward (3 observed)": adjacent,
+    "K-means (3 means)": means,
+    "K-means (2 means)": two_means,
+}
 
 
 if __name__ == "__main__":
+    total, peak, above = summary(days.values)
+    print(f"Original week: total {total:g}, peak {peak:g}, above 100 {above}")
     for method, fit in fits.items():
         week = fit.reconstruct()
         total, peak, above = summary(week)

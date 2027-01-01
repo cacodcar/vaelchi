@@ -18,11 +18,15 @@ selected day contains a demand profile and its corresponding solar profile.
    ((0, 2), [2.0, 2.0])
    >>> fit.labels.tolist()
    [0, 0, 1, 1]
+   >>> source_years = [years[i] for i in fit.representative_indices]
+   >>> [source_years[row] for row in fit.labels] == years
+   True
 
 :meth:`~vaelchi.Data.kmeans` takes one group ID per day. Asking for one
-representative per year produces two rows. The source dates are the first
-sample day in each year. Indexing both columns by the same labels keeps
-them aligned when you restore the chronology.
+representative per year produces two rows. Each year contributes its
+first sample day. Every reconstructed day uses a profile from its own
+year. Indexing both columns by the same labels keeps them aligned when
+you restore the chronology.
 
 .. code-block:: pycon
 

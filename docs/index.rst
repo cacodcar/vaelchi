@@ -1,5 +1,8 @@
 :html_theme.sidebar_secondary.remove:
 
+.. _time-series-analysis-with-vaelchi:
+.. _vaelchi:
+
 Can two days stand in for a week?
 =================================
 
@@ -19,11 +22,45 @@ days to represent the week, will we still spot every interval above 100 crossing
 
 .. include:: _includes/bicycle-3.inc
 
+.. _quick-start:
+
 Try it yourself
 ---------------
 
 :doc:`Run the example <tutorials/getting_started/clustering>` ·
 :ref:`How were the days chosen? <chosen-days>`
+
+.. Old README fragment URLs still work, including without JavaScript.
+
+.. container:: former-section
+   :name: installation
+
+   :doc:`Install Vaelchi <tutorials/getting_started/installation>`
+
+.. container:: former-section
+   :name: features
+
+   :doc:`Explore Vaelchi's features in the API reference <api>`
+
+.. container:: former-section
+   :name: clustering-in-0-4-0
+
+   :doc:`Clustering in 0.4.0 <migration>`
+
+.. container:: former-section
+   :name: license-and-authorship
+
+   :doc:`License and authorship <license>`
+
+.. container:: former-section
+   :name: api-reference
+
+   :doc:`API reference <api>`
+
+.. container:: former-section
+   :name: indices-and-tables
+
+   :ref:`Indices and tables <reference-indices>`
 
 .. toctree::
    :maxdepth: 2

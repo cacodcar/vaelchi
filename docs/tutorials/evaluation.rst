@@ -34,8 +34,19 @@ compare the positions of the exceedances as well as their count.
 
 :func:`~vaelchi.evaluate` subtracts actual counts from reconstructed counts.
 Positive and negative errors cancel in the bias. The mean absolute error
-is 1.93 crossings per interval, yet one interval misses by 40. For several
-features, read each column in its own units. For example, a demand error
+is 1.93 crossings per interval, yet one interval misses by 40. Does
+keeping Wednesday improve both measures?
+
+.. code-block:: pycon
+
+   >>> other = evaluate(original, three.reconstruct())
+   >>> round(other.errors["bias"], 2), other.feature_errors["mae"].round(2).tolist()
+   (-0.36, [0.79])
+
+The mean absolute error falls to 0.79. The weekly shortfall of 20 across
+56 intervals gives a bias of about −0.36 crossings per interval.
+
+For several features, read each column in its own units. A demand error
 of 2 MW and a solar fraction error of 0.1 need separate tolerances.
 
 .. code-block:: pycon

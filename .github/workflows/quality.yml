@@ -70,6 +70,8 @@ jobs:
           path: dist/*.tar.gz
       - name: Run all blocking gates
         run: python tools/quality.py all --output quality/reports/ci
+      - name: Run the rendered bicycle walkthrough in a fresh interpreter
+        run: python docs/_tools/check_walkthrough.py quality/reports/ci/html
       - name: Verify documentation controls in Chromium
         if: matrix.python-version == '3.13'
         run: |

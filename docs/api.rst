@@ -5,6 +5,36 @@ Use :class:`vaelchi.Data` for 0.4.0. For an existing script, see
 :doc:`migration`. The :doc:`CLUSTERING` notes cover objectives, ties,
 weighting and numerical limits.
 
+**Prepare periods**
+   :func:`~vaelchi.fill_missing_values`, :class:`~vaelchi.Data`,
+   :meth:`~vaelchi.Data.reshape`, :meth:`~vaelchi.Data.standardize`
+
+**Fit groups**
+   :meth:`~vaelchi.Data.kmeans`, :meth:`~vaelchi.Data.ahc`,
+   :meth:`~vaelchi.Data.kmedoids`
+
+**Compare sequences**
+   :meth:`~vaelchi.Data.pairwise`, :func:`~vaelchi.dtw`,
+   :func:`~vaelchi.dtw_matrix`, :func:`~vaelchi.dtw_path`
+
+**Select profiles**
+   :meth:`~vaelchi.Data.represent`, :func:`~vaelchi.nearest_centroid`,
+   :func:`~vaelchi.medoid`, :func:`~vaelchi.centroid`
+
+**Measure errors**
+   :func:`~vaelchi.evaluate`, :class:`~vaelchi.Evaluation`
+
+**Read results**
+   :class:`~vaelchi.ClusterResult`, :meth:`~vaelchi.ClusterResult.reconstruct`,
+   :meth:`~vaelchi.ClusterResult.to_dict`
+
+**Legacy interfaces**
+   :func:`vaelchi.ahc`, :func:`vaelchi.kmeans`, :class:`~vaelchi.AHCResult`,
+   :class:`~vaelchi.DTWResult`
+
+**Optional observations**
+   :func:`~vaelchi.fetch_nsrdb_data`
+
 .. currentmodule:: vaelchi
 
 Preprocessing
@@ -117,6 +147,8 @@ Install ``vaelchi[nsrdb]`` and configure h5pyd access to NREL's HSDS service.
 The ordinary Vaelchi installation does not require h5pyd or remote access.
 
 .. autofunction:: fetch_nsrdb_data
+
+.. _reference-indices:
 
 Indices and tables
 ------------------

@@ -25,4 +25,6 @@ Wednesday represents itself. The rush returns, but the week loses 20 crossings.
      - 1
      - 1
 
+.. rst-class:: bicycle-sources
+
 **Source days** Mon, Wed, Sat · **Weights** 4, 1, 2

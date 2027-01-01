@@ -1,8 +1,8 @@
 Transport · Schedule the bridge crew
 ====================================
 
-In the :doc:`bicycle lesson <../tutorials/getting_started/clustering>`
-the crew responded to intervals above 100 crossings. Suppose roadworks
+The :doc:`bicycle lesson <../tutorials/getting_started/clustering>`
+flags intervals above 100 crossings. Suppose roadworks
 lower that threshold to 75. Does keeping Wednesday still solve the
 scheduling problem?
 
@@ -23,8 +23,9 @@ interval. Exactly 75 crossings is within capacity.
    >>> roster(three.reconstruct(), 75)
    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 
-Both plans add two unnecessary shifts. In the three-day fit Monday's
-76 substitutes for Thursday's 75 and Friday's 73. Recovering the largest
+Both :meth:`~vaelchi.Data.kmeans` fits add two unnecessary shifts. In the
+three-day fit Monday's 76 substitutes for Thursday's 75 and Friday's 73.
+Recovering the largest
 rush was sufficient for the earlier rule but leaves smaller peaks near
 the new threshold unresolved. Check the
 :doc:`reconstruction <../tutorials/evaluation>` at the operating threshold

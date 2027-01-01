@@ -1,3 +1,5 @@
+.. _clustering-and-consuming-results:
+
 Reconstruct a bicycle week
 ==========================
 
@@ -13,10 +15,12 @@ the results.
 
 The counter starts at midnight on Monday. Each number already counts three
 hours of crossings, so add the numbers directly. Eight readings make one day.
+If you prefer a notebook, copy the next block into the first cell.
+It defines the data, fits and helpers used below.
 
 .. literalinclude:: ../../../examples/bicycle_week.py
    :language: python
-   :end-before: names =
+   :end-before: fits =
 
 Keep the 56 counts in one flat list. A nested seven-by-eight list would give
 seven observations with eight features. :meth:`vaelchi.Data.reshape` groups
@@ -78,7 +82,7 @@ Give Wednesday its own group
 
    print(three.labels.tolist())               # [0, 0, 1, 0, 0, 2, 2]
    print(sources(three))                      # Mon, Wed, Sat
-   print(summary(three.reconstruct()))        # total 1580, peak 120, one above 100
+   print(summary(three.reconstruct()))        # (1580.0, 120.0, 1)
 
 Wednesday now uses row 1, its own profile. Four Mondays replace the other
 weekdays. Those days originally totalled 940 crossings, while four Mondays
@@ -94,7 +98,7 @@ without including the days between them. Wednesday joins Monday and Tuesday.
 .. code-block:: python
 
    print(sources(adjacent))                   # Tue, Thu, Sat
-   print(summary(adjacent.reconstruct()))     # 1588, 80, 0
+   print(summary(adjacent.reconstruct()))     # (1588.0, 80.0, 0)
 
 Now hold the K-means labels fixed. :meth:`vaelchi.Data.represent` with
 :func:`vaelchi.centroid` uses the average at each interval. A group mean
@@ -103,12 +107,50 @@ has no source index, even when its only member is Wednesday.
 .. code-block:: python
 
    print(means.representative_indices)        # (None, None, None)
-   print(summary(means.reconstruct()))        # 1600, 120, 1
-   print(summary(two_means.reconstruct()))    # 1600, 84.8, 0
+   print(summary(means.reconstruct()))        # (1600.0, 120.0, 1)
+   print(summary(two_means.reconstruct()))    # (1600.0, 84.8, 0)
 
 With equal weights, repeating each mean once per member preserves the
 total. Only the group of one protects Wednesday's peak here. Averaging
 all five weekdays reduces it to 84.8.
+
+Compare all five fits
+---------------------
+
+The source days and weights below follow representative row order. A
+weight of five means that the profile appears five times in the week.
+Each peak is a count in one three-hour bin.
+
+.. include:: ../../_includes/bicycle-comparison.inc
+
+Compare the two three-group K-means rows. Keeping the labels and changing
+only the representative recovers 20 crossings without changing the peak.
+With two groups, even the mean misses the rush.
+
+.. _output-contract:
+
+Using exported results
+----------------------
+
+The :class:`~vaelchi.ClusterResult` stores one label per day. To use the
+profiles outside Python, export a copy and keep the timestamps and units
+alongside it. You can check the mapping after a JSON round trip.
+
+.. code-block:: python
+
+   import json
+   import numpy as np
+
+   payload = json.loads(json.dumps(three.to_dict()))
+   profiles = np.asarray(payload["representatives"])
+   rebuilt = profiles[payload["labels"]]
+   print(np.array_equal(rebuilt, three.reconstruct()))  # True
+   print(rebuilt.reshape(-1, profiles.shape[-1]).shape)  # (56, 1)
+
+If you previously used :func:`~vaelchi.ahc`, its reconstruction
+already combines days and intervals. See :doc:`../../migration` for the
+axis changes and :doc:`../../examples/representative_days` for a legacy
+two-feature export.
 
 Try your own week
 -----------------

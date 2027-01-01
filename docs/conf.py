@@ -79,10 +79,12 @@ configure(globals(), Path(__file__).resolve().parent)
 
 
 def setup(app):
-    """Load the bicycle controls only on the opening page."""
+    """Style the two bicycle pages and activate controls on the homepage."""
+
     def lesson_assets(app, pagename, templatename, context, doctree):
-        if pagename == "index":
+        if pagename in {"index", "tutorials/getting_started/clustering"}:
             app.add_css_file("bicycle/lesson.css")
+        if pagename == "index":
             app.add_js_file("bicycle/lesson.js", defer="defer")
 
     app.connect("html-page-context", lesson_assets)

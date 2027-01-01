@@ -15,6 +15,7 @@ html[data-theme=dark] :is(.bicycle-state, .bicycle-key) { --fit: #ffab75; }
   background: transparent;
   color: var(--accent-color);
   padding: .45rem .9rem;
+  min-height: 44px;
 }
 .bicycle-choice button:first-child { border-radius: .45rem 0 0 .45rem; }
 .bicycle-choice button:last-child { border-radius: 0 .45rem .45rem 0; }
@@ -37,7 +38,7 @@ html[data-theme=dark] :is(.bicycle-state, .bicycle-key) { --fit: #ffab75; }
 .bicycle-key span:last-child::before { border-top: 3px dashed var(--fit); }
 .bicycle-chart {
   width: 100%;
-  aspect-ratio: 608 / 270;
+  aspect-ratio: 624 / 270;
   font: 17px system-ui, sans-serif;
   fill: currentColor;
   text-anchor: middle;
@@ -50,10 +51,49 @@ html[data-theme=dark] :is(.bicycle-state, .bicycle-key) { --fit: #ffab75; }
 }
 @media (max-width: 540px) {
   .bicycle-choice { width: 100%; }
-  .bicycle-chart { font-size: 22px; }
+  .bicycle-chart { font-size: 26px; }
+  .bicycle-chart tspan { display: none; }
+  .bicycle-sources { font-size: .92rem; text-wrap: balance; }
   .bicycle-results { font-size: .87rem; }
 }
 @media print {
   .bicycle-choice { display: none; }
   .bicycle-state { break-inside: avoid; }
+}
+
+/* A bookmarked section displays its new link even with scripting disabled. */
+.former-section:not(:target) { display: none; }
+
+.bicycle-comparison { width: 100%; font-variant-numeric: tabular-nums; }
+@media print, (min-width: 601px) {
+  .bicycle-comparison :is(th, td):nth-child(n+4) { text-align: right; }
+}
+
+/* Keep each fit's total, peak and exceedances together on narrow screens. */
+@media screen and (max-width: 600px) {
+  .bicycle-comparison, .bicycle-comparison tbody { display: block; }
+  .bicycle-comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .bicycle-comparison tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bicycle-comparison tr td { text-align: left; padding: .35rem; }
+  .bicycle-comparison td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    background: var(--pst-color-surface);
+  }
+  .bicycle-comparison td:nth-child(2) { grid-column: span 2; }
+  .bicycle-comparison td::before { font-size: .8rem; }
+  .bicycle-comparison td:nth-child(2)::before { content: "Source days"; }
+  .bicycle-comparison td:nth-child(3)::before { content: "Weights"; }
+  .bicycle-comparison td:nth-child(4)::before { content: "Week"; }
+  .bicycle-comparison td:nth-child(5)::before { content: "Peak"; }
+  .bicycle-comparison td:nth-child(6)::before { content: "Bins > 100"; }
 }

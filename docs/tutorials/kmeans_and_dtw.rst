@@ -8,17 +8,19 @@ Representative periods with k-means
 --------------------------------------
 
 These four days alternate between low and high demand. Each day has two
-timesteps. K-means groups similar days even when they are not adjacent:
+time steps. K-means groups similar days even when they are far apart.
 
-.. code-block:: python
+.. code-block:: pycon
 
-   from vaelchi import Data
-
-   daily = Data([0, 1, 10, 11, 0, 1, 10, 11]).reshape(2)
-   result = daily.kmeans(2)
-   print(result.labels.tolist())         # [0, 1, 0, 1]
-   print(result.representative_indices)  # (0, 1)
-   print(result.reconstruct().shape)     # (4, 2, 1)
+   >>> from vaelchi import Data
+   >>> daily = Data([0, 1, 10, 11, 0, 1, 10, 11]).reshape(2)
+   >>> result = daily.kmeans(2)
+   >>> result.labels.tolist()
+   [0, 1, 0, 1]
+   >>> result.representative_indices
+   (0, 1)
+   >>> result.reconstruct().shape
+   (4, 2, 1)
 
 Use one group identifier per day to fit years independently. Each group
 receives the same number of clusters. Standardize explicitly if the features
@@ -27,13 +29,14 @@ need rescaling. See :doc:`../migration`.
 Aligning sequences with DTW
 ----------------------------
 
-.. code-block:: python
+.. code-block:: pycon
 
-   from vaelchi import dtw, dtw_matrix, dtw_path
-
-   print(dtw([0, 10], [10]))   # 10.0
-   matrix = dtw_matrix([0, 10], [10])
-   print(dtw_path(matrix).tolist())  # [[0, 0], [1, 0]]
+   >>> from vaelchi import dtw, dtw_matrix, dtw_path
+   >>> dtw([0, 10], [10])
+   10.0
+   >>> matrix = dtw_matrix([0, 10], [10])
+   >>> dtw_path(matrix).tolist()
+   [[0, 0], [1, 0]]
 
 Both endpoints participate. An index can repeat while the other advances.
 The scalar call uses rolling rows. Request a full matrix only when inspecting

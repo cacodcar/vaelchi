@@ -10,21 +10,21 @@ Weekends and holidays
 ---------------------
 
 Use a daily calendar to insert weekends and holidays. The default carries the
-last available observation forward:
+last available observation forward. Here the calendar runs from May 24 to
+May 28 inclusive.
 
-.. code-block:: python
+.. code-block:: pycon
 
-   
-   import pandas as pd
-   from vaelchi import fill_missing_values
-
-   prices = pd.Series(
-       [10.0, 12.0],
-       index=pd.to_datetime(["2024-05-24", "2024-05-28"]),
-       name="price",
-   )
-   daily = fill_missing_values(prices, freq="D")
-   # May 24 through May 28: [10.0, 10.0, 10.0, 10.0, 12.0]
+   >>> import pandas as pd
+   >>> from vaelchi import fill_missing_values
+   >>> prices = pd.Series(
+   ...     [10.0, 12.0],
+   ...     index=pd.to_datetime(["2024-05-24", "2024-05-28"]),
+   ...     name="price",
+   ... )
+   >>> daily = fill_missing_values(prices, freq="D")
+   >>> daily.tolist()
+   [10.0, 10.0, 10.0, 10.0, 12.0]
 
 This fills every missing daily value. No holiday database is needed, and the
 function does not distinguish a scheduled closure from a measurement outage.

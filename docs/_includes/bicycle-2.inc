@@ -25,4 +25,6 @@ Tuesday stands in for Wednesday. The total matches, but the only rush above 100 
      - 1
      - 0
 
+.. rst-class:: bicycle-sources
+
 **Source days** Tue, Sat · **Weights** 5, 2
