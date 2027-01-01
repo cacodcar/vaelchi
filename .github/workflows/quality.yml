@@ -49,6 +49,9 @@ jobs:
       - run: cargo test -p vaelchi-core --locked
       - name: Install test, quality, and documentation tools
         run: python -m pip install -c docs/_shared/constraints.txt -e '.[test,quality,docs]'
+      - run: python docs/_tools/render_bicycle.py --check
+      - name: Check guide, application and migration examples
+        run: PYTHONPATH=examples python -m doctest docs/tutorials/*.rst docs/examples/*.rst docs/migration.rst
       - name: Build source distribution and wheel
         run: python -m build
       - name: Validate installed wheel and example
@@ -56,6 +59,7 @@ jobs:
           python -m pip install --no-deps --force-reinstall dist/vaelchi-*.whl
           python -I examples/representative_days.py
           python -I examples/kmeans_and_dtw.py
+          python -I examples/bicycle_week.py
           python -m pip install --force-reinstall --no-deps dist/*.tar.gz
           python -I -c "from vaelchi import Data; assert Data([0, 2]).ahc(1).objective == 2"
       - name: Preserve one source archive
@@ -66,12 +70,15 @@ jobs:
           path: dist/*.tar.gz
       - name: Run all blocking gates
         run: python tools/quality.py all --output quality/reports/ci
+      - name: Run the rendered bicycle walkthrough in a fresh interpreter
+        run: python docs/_tools/check_walkthrough.py quality/reports/ci/html
       - name: Verify documentation controls in Chromium
         if: matrix.python-version == '3.13'
         run: |
           npm install --prefix "$RUNNER_TEMP/docs-browser" --no-save playwright@1.62.1
           "$RUNNER_TEMP/docs-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/docs-browser/node_modules" node docs/_shared/browser-check.cjs quality/reports/ci/html
+          NODE_PATH="$RUNNER_TEMP/docs-browser/node_modules" node docs/_tools/bicycle-check.cjs quality/reports/ci/html
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() && hashFiles('quality/reports/ci/coverage.xml') != '' }}
         uses: codecov/codecov-action@v5
@@ -116,6 +123,7 @@ jobs:
           python -m pip install wheels/*.whl pytest hypothesis
           python -I examples/representative_days.py
           python -I examples/kmeans_and_dtw.py
+          python -I examples/bicycle_week.py
           python -I -c "from vaelchi import _native; print(_native.__file__)"
           cp -R tests/native "$RUNNER_TEMP/native"
           cd "$RUNNER_TEMP"

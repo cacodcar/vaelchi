@@ -1,0 +1,69 @@
+{% extends "!layout.html" %}
+{% set home = pagename == root_doc %}
+{% set sections = [
+    ("tutorials/getting_started/installation", "Getting Started", "Get started"),
+    ("methods", "Methods", "Methods"),
+    ("examples", "Examples", "Examples"),
+    ("api", "API Reference", "API")
+] %}
+
+{% block content %}
+  <div id="pst-scroll-pixel-helper" class="sbt-scroll-pixel-helper"></div>
+  {{ self.search_dialog() }}
+  <header id="pst-header" class="masthead{% if home %} home{% endif %}">
+    <div class="utilities">
+      {% include "search-button.html" %}
+      <a href="{{ theme_repository_url }}" aria-label="GitHub repository" title="GitHub"><i class="fa-brands fa-github"></i></a>
+      {% include "theme-switcher.html" %}
+    </div>
+    {% include "navbar-logo.html" %}
+    {% if home %}
+      <div class="badges" aria-label="Project badges">
+        {% for label, image, url in badges %}
+          {% if loop.index in [1, 5] %}<div class="badge-row">{% endif %}
+          <a href="{{ url|e }}" title="{{ label|e }}"><img src="{{ image|e }}" alt="{{ label|e }}"></a>
+          {% if loop.index == 4 or loop.last %}</div>{% endif %}
+        {% endfor %}
+      </div>
+      <p>Cluster time series, choose representative periods, and reconstruct the original sequence.</p>
+    {% endif %}
+    <nav aria-label="Documentation">
+      {% for target, label, short in sections %}
+        {% set current = pagename == target
+            or (target == "methods" and pagename.startswith("tutorials/") and not pagename.startswith("tutorials/getting_started/"))
+            or (target == "examples" and pagename.startswith("examples/"))
+            or (loop.first and pagename.startswith("tutorials/getting_started/")) %}
+        <a href="{{ pathto(target) }}"{% if current %} aria-current="{{ 'page' if pagename == target else 'location' }}"{% endif %}>
+          <span class="wide">{{ label }}</span><span class="narrow">{{ short }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main-content" tabindex="-1" class="bd-content{% if home %} home{% endif %}">
+    {% block docs_body %}
+      {% include "searchbox.html" %}
+      <article class="bd-article">
+        {% if parents and parents[-1].link %}
+          <a class="up" href="{{ parents[-1].link|e }}">← {{ parents[-1].title }}</a>
+        {% endif %}
+        {% block body %}{% endblock %}
+        {% if not home and next and next.link != pathto('license') %}
+          <a class="next" href="{{ next.link|e }}">{{ next.title }} →</a>
+        {% endif %}
+      </article>
+    {% endblock %}
+  </main>
+  <footer class="site-footer">
+    <a href="{{ pathto(root_doc) }}">Vaelchi</a>
+    <a href="{{ pathto('license') }}">© {{ author }}</a>
+    {# The theme moves the package links into a native dialog on small screens. #}
+    <button type="button" class="primary-toggle pst-js-only" aria-haspopup="dialog">Packages</button>
+    <dialog id="pst-primary-sidebar-modal" aria-label="Packages"></dialog>
+    <div id="pst-primary-sidebar">
+      <form method="dialog"><button type="submit" aria-label="Close">×</button></form>
+      {% include "family-nav.html" %}
+    </div>
+  </footer>
+  {{ self.scripts_end() }}
+{% endblock %}
+{% block footer %}{% endblock %}

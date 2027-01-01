@@ -1,10 +1,44 @@
 API reference
 =============
 
+Start with :class:`vaelchi.Data` to group observations and compare representative periods.
+
+**Prepare periods**
+   :func:`~vaelchi.fill_missing_values`, :class:`~vaelchi.Data`,
+   :meth:`~vaelchi.Data.reshape`, :meth:`~vaelchi.Data.standardize`
+
+**Fit groups**
+   :meth:`~vaelchi.Data.kmeans`, :meth:`~vaelchi.Data.ahc`,
+   :meth:`~vaelchi.Data.kmedoids`
+
+**Compare sequences**
+   :meth:`~vaelchi.Data.pairwise`, :func:`~vaelchi.dtw`,
+   :func:`~vaelchi.dtw_matrix`, :func:`~vaelchi.dtw_path`
+
+**Select profiles**
+   :meth:`~vaelchi.Data.represent`, :func:`~vaelchi.nearest_centroid`,
+   :func:`~vaelchi.medoid`, :func:`~vaelchi.centroid`
+
+**Measure errors**
+   :func:`~vaelchi.evaluate`, :class:`~vaelchi.Evaluation`
+
+**Read results**
+   :class:`~vaelchi.ClusterResult`, :meth:`~vaelchi.ClusterResult.reconstruct`,
+   :meth:`~vaelchi.ClusterResult.to_dict`
+
+**Optional observations**
+   :func:`~vaelchi.fetch_nsrdb_data`
+
 .. currentmodule:: vaelchi
 
 Preprocessing
 -------------
+
+:doc:`Prepare aligned features <tutorials/preparation>` and
+:doc:`fill calendar gaps <tutorials/filling_missing_values>` before fitting.
+
+.. autoclass:: Data
+   :members: values, reshape, trim, pad, standardize, normalize
 
 .. autofunction:: fill_missing_values
 
@@ -12,49 +46,29 @@ Preprocessing
 
 .. autofunction:: scaling
 
-NSRDB observations
-------------------
-
-Install ``vaelchi[nsrdb]`` and configure h5pyd access to NREL's HSDS service.
-The ordinary Vaelchi installation does not require h5pyd or remote access.
-
-.. autofunction:: fetch_nsrdb_data
-
 Clustering
 ----------
 
-.. autoclass:: Data
-   :members:
+:doc:`Choose a grouping method <tutorials/grouping>`. Each method takes
+``k`` representatives per group and returns a :class:`ClusterResult`.
 
-.. autofunction:: centroid
+.. automethod:: Data.kmeans
 
-.. autofunction:: nearest_centroid
+.. automethod:: Data.ahc
 
-.. autofunction:: medoid
+.. automethod:: Data.kmedoids
+
+Distances
+---------
+
+.. automethod:: Data.pairwise
 
 .. autofunction:: euclidean
 
-.. autofunction:: evaluate
-
-.. autoclass:: Evaluation
-
-Legacy functions
-~~~~~~~~~~~~~~~~
-
-.. autofunction:: ahc
-
-.. autofunction:: kmeans
-
-Clustering results
-------------------
-
-.. autoclass:: ClusterResult
-   :members:
-
-.. autoclass:: AHCResult
-
 Dynamic time warping
---------------------
+~~~~~~~~~~~~~~~~~~~~
+
+:doc:`Inspect the path <tutorials/alignment>` to see which time steps match.
 
 .. autofunction:: dtw
 
@@ -62,16 +76,48 @@ Dynamic time warping
 
 .. autofunction:: dtw_path
 
-.. autoclass:: DTWResult
+Representatives
+---------------
+
+:doc:`Compare observed days and means <tutorials/representation>`
+without fitting new groups.
+
+.. automethod:: Data.represent
+
+.. autofunction:: nearest_centroid
+
+.. autofunction:: medoid
+
+.. autofunction:: centroid
+
+Evaluation
+----------
+
+:doc:`Measure reconstruction errors <tutorials/evaluation>` in input units.
+
+.. autofunction:: evaluate
+
+.. autoclass:: Evaluation
+
+Clustering results
+------------------
+
+.. autoclass:: ClusterResult
    :members:
 
-Compatibility helpers
----------------------
+NSRDB observations
+------------------
 
-These helpers retain their historical behavior. In particular,
-``find_euclidean_distance`` returns a **squared** distance.
-``remove_outliers`` was moved from Energia and retains sequential in-place
-replacement. Its documented boundary and window limitations also remain.
+Optional data access requires a network connection.
+Install ``vaelchi[nsrdb]`` and configure h5pyd access to NREL's HSDS service.
+The ordinary Vaelchi installation does not require h5pyd or remote access.
 
-.. automodule:: vaelchi.functions.legacy
-   :members:
+.. autofunction:: fetch_nsrdb_data
+
+.. _reference-indices:
+
+Indices and tables
+------------------
+
+* :ref:`genindex`
+* :ref:`search`
