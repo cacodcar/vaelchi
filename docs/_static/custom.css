@@ -90,3 +90,13 @@ html[data-theme] .bd-content img[src*="/badge.svg"] {
   background-color: transparent;
   filter: none;
 }
+
+/* Keep long Python signatures inside narrow reference columns. */
+.bd-article .sig {
+  overflow-wrap: anywhere;
+}
+
+.bd-article .sig,
+.bd-article .sig * {
+  white-space: normal;
+}
